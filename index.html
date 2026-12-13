@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Marshall Trade</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>window.LightweightCharts||document.write('<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"><\/script>')</script>
+<style>
+:root{--bg:#07090d;--p1:#0e131a;--p2:#121924;--line:#1d2632;--text:#e9eef4;--muted:#7d8896;--gold:#e3b54f;--gold2:#a87b24;--green:#16c784;--red:#ea3943;--blue:#4c8dff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:78px;background:radial-gradient(1200px 500px at 50% -200px,rgba(227,181,79,.10),transparent 60%),var(--bg)}
+header{display:flex;align-items:center;gap:11px;padding:14px 16px 10px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#f3cf74,var(--gold2));display:grid;place-items:center;font-weight:900;color:#141006;font-size:18px;box-shadow:0 6px 20px rgba(227,181,79,.25)}
+.brand b{display:block;font-size:17px;letter-spacing:.4px}
+.brand span{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+.live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);background:var(--p1);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(22,199,132,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(22,199,132,0)}100%{box-shadow:0 0 0 0 rgba(22,199,132,0)}}
+main{padding:0 12px}
+.tab{display:none}.tab.active{display:block}
+.ticker{display:flex;align-items:flex-end;gap:10px;padding:4px 4px 10px}
+.ticker .sym{font-size:13px;color:var(--muted);font-weight:600}
+.ticker .px{font-size:26px;font-weight:800;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.ticker .chg{font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;margin-bottom:5px}
+.up{color:var(--green)}.dn{color:var(--red)}
+.chg.up{background:rgba(22,199,132,.12)}.chg.dn{background:rgba(234,57,67,.12)}
+.row{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:var(--p1);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,#f3cf74,var(--gold));border-color:transparent;color:#141006}
+.seg{display:flex;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);font-weight:700;font-size:13px;padding:7px 0;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--p2);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(227,181,79,.35)}
+.chartbox{position:relative;height:56vh;min-height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#080b10}
+#chart{position:absolute;inset:0}
+#ov{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.wm{position:absolute;left:12px;top:10px;z-index:4;font-size:11px;font-weight:800;color:rgba(227,181,79,.55);letter-spacing:1px;pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;z-index:5;background:#080b10;text-align:center;padding:20px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.lg{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);background:var(--p1);border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer}
+.lg i{width:10px;height:10px;border-radius:3px;display:block}
+.lg.on{color:var(--text);border-color:#2a3644}
+.lg:not(.on) i{opacity:.25}
+.card{background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.card h3{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 small{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;letter-spacing:.4px}
+.badge.long{background:rgba(22,199,132,.15);color:var(--green)}
+.badge.short{background:rgba(234,57,67,.15);color:var(--red)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lv div{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+.lv span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+.lv b{display:block;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.status{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stats div{text-align:center;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;padding:9px 4px}
+.stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.stats span{font-size:10.5px;color:var(--muted);font-weight:700}
+.trades{margin-top:10px}
+.tr{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--line);font-size:12.5px}
+.tr .tm{color:var(--muted);font-variant-numeric:tabular-nums}
+.tr .res{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:11px;text-align:center;margin:12px 6px 4px;line-height:1.5}
+.clock{font-size:30px;font-weight:800;text-align:center;margin:2px 0 4px}
+.sess{display:flex;align-items:center;justify-content:space-between}
+.sess p{color:var(--muted);font-size:13px}
+.st{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#1a222d;color:var(--muted);font-weight:700}
+.st.on{background:rgba(22,199,132,.14);color:var(--green)}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--gold);border:1px solid rgba(227,181,79,.4);border-radius:6px;padding:1px 7px;margin-bottom:7px;letter-spacing:.4px}
+.card p{color:var(--muted);font-size:13px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#f3cf74,var(--gold));color:#141006;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.pro{background:linear-gradient(160deg,#1e180a,var(--p1) 65%);border-color:rgba(227,181,79,.35)}
+.pro ul{list-style:none;margin:10px 0}
+.pro li{padding:5px 0;font-size:14px}
+.pro li::before{content:"✓  ";color:var(--gold);font-weight:800}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(10,13,18,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:5px 0;cursor:pointer}
+nav button span{display:block;font-size:19px;line-height:1.25}
+nav button.on{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">M</div>
+  <div class="brand"><b>Marshall Trade</b><span>Smart Money · Auto Setup</span></div>
+  <div class="live"><i class="dot" id="dot"></i><span id="liveTxt">загрузка</span></div>
+</header>
+
+<main>
+<section class="tab active" id="t-chart">
+  <div class="ticker"><div><div class="sym" id="symTxt">BTC/USDT · Binance</div><div class="px" id="pxTxt">—</div></div><div class="chg" id="chgTxt"></div></div>
+  <div class="row" id="pairs"></div>
+  <div class="seg" id="tfs"></div>
+  <div class="chartbox"><div id="chart"></div><canvas id="ov"></canvas><div class="wm">MARSHALL SMC</div><div class="msg" id="msg">Загружаем график…</div></div>
+  <div class="legend" id="legend">
+    <div class="lg on" data-k="ob"><i style="background:#16c784"></i>Ордер-блоки</div>
+    <div class="lg on" data-k="setup"><i style="background:#e3b54f"></i>Автосетап</div>
+    <div class="lg on" data-k="hist"><i style="background:#4c8dff"></i>История сделок</div>
+    <div class="lg on" data-k="vol"><i style="background:#5b6675"></i>Объём</div>
+  </div>
+  <div class="card" id="setupCard"></div>
+  <div class="card" id="statCard"></div>
+  <p class="note">Marshall SMC Auto Setup — инструмент анализа, а не торговый совет. Решение о сделке принимаешь ты. Риск на сделку — не больше 1% депозита. Прошлые результаты не гарантируют будущих.</p>
+</section>
+
+<section class="tab" id="t-sess">
+  <div class="card"><p style="text-align:center">Твоё время</p><div class="clock" id="clock">--:--</div></div>
+  <div id="sessions"></div>
+  <p class="note">Время сессий указано в твоём часовом поясе (форекс, зимнее расписание).</p>
+</section>
+
+<section class="tab" id="t-ind">
+  <div class="card"><span class="tag">НА ГРАФИКЕ</span><h3>Marshall SMC Auto Setup</h3><p>Находит слом структуры (BOS / CHoCH) и объёмные ордер-блоки. На каждый новый блок с подтверждённым объёмом сам ставит позицию: бычий блок — лонг, медвежий — шорт. Вход в середине блока, стоп за блоком, TP1 = 1.5R, TP2 = 3R, после TP1 стоп в безубыток.</p></div>
+  <div class="card"><span class="tag">ОБЪЁМ</span><h3>Объёмные ордер-блоки</h3><p>У каждого блока показан объём свечи и его доля среди активных блоков — видно, где заходил крупный игрок.</p></div>
+  <div class="card"><span class="tag">СКОРО</span><h3>Marshall Психологические уровни</h3><p>Круглые и психологические уровни, от которых чаще всего реагирует цена.</p></div>
+  <p class="note">Работает на любом графике: крипта, форекс, акции. Полная версия индикаторов — на TradingView для Marshall Pro.</p>
+</section>
+
+<section class="tab" id="t-pro">
+  <div class="card pro">
+    <span class="tag">MARSHALL PRO</span>
+    <h3 style="font-size:19px">Полный доступ ко всем инструментам</h3>
+    <ul>
+      <li>Marshall SMC Auto Setup на TradingView</li>
+      <li>Объёмные ордер-блоки и психологические уровни</li>
+      <li>Сигналы в Telegram: пара, вход, стоп, тейки</li>
+      <li>Инструкции и поддержка</li>
+    </ul>
+    <button class="btn" id="trialBtn">Попробовать бесплатно</button>
+    <button class="btn ghost" id="channelBtn">Канал Marshall Trade</button>
+  </div>
+  <p class="note">Индикаторы — это инструмент, решение о входе в сделку принимаешь ты. Прибыль не гарантируется. Риск на сделку — не больше 1–2% депозита.</p>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-t="t-chart"><span>📈</span>График</button>
+  <button data-t="t-sess"><span>🕒</span>Сессии</button>
+  <button data-t="t-ind"><span>🧩</span>Индикаторы</button>
+  <button data-t="t-pro"><span>⭐</span>Pro</button>
+</nav>
+
+<script>
+// Marshall SMC Auto Setup engine — JS port of "DSI - SMC Auto Setup" v5 (default settings)
+var CFG = {win:1000, mslen:5, oblast:5, volLen:20, minVol:1.2, slBuf:0.1, rr1:1.5, rr2:3.0, share:50,
+  minRisk:0.3, maxRisk:3.0, wait:400, maxBars:200, maxOpen:8, maxDist:1.5, keep:6};
+
+function rma(src, len){
+  var out = new Array(src.length).fill(NaN), s = 0;
+  for (var i = 0; i < src.length; i++){
+    if (i < len - 1){ s += src[i]; continue; }
+    if (i === len - 1){ s += src[i]; out[i] = s / len; }
+    else out[i] = (out[i-1] * (len - 1) + src[i]) / len;
+  }
+  return out;
+}
+function atrArr(B, len){
+  var tr = B.map(function(x, i){
+    if (i === 0) return x.h - x.l;
+    var pc = B[i-1].c;
+    return Math.max(x.h - x.l, Math.abs(x.h - pc), Math.abs(x.l - pc));
+  });
+  return rma(tr, len);
+}
+function smaArr(src, len){
+  var out = [], s = 0;
+  for (var i = 0; i < src.length; i++){
+    s += src[i]; if (i >= len) s -= src[i-len];
+    out.push(i >= len - 1 ? s / len : NaN);
+  }
+  return out;
+}
+
+function computeSMC(B){
+  var N = B.length, L = CFG.mslen;
+  var A200 = atrArr(B, 200), A14 = atrArr(B, 14), VA = smaArr(B.map(function(x){return x.v;}), CFG.volLen);
+  var w0 = Math.max(0, N - CFG.win);
+  var ms = {start:0, bos:NaN, choch:NaN, loc:NaN, temp:NaN, trend:NaN, main:NaN, xloc:NaN};
+  var blob = [], brob = [], up = NaN, dn = NaN;
+  var php = [NaN], phn = [NaN], plp = [NaN], pln = [NaN];
+  var setups = [], newObs = [];
+  var st = {closed:0, losses:0, tp1:0, tp2:0, timeouts:0, cancelled:0, sumR:0};
+
+  function find(b, useMax, useob){
+    var n = b - ms.loc, end = (n - 1 > 0) ? n - 1 : n, mx = 0, mn = 99999999, idx = 0;
+    if (isNaN(end)) end = -1;
+    for (var i = 0; i <= end && b - i >= 0; i++){
+      if (useMax){ mx = Math.max(B[b-i].h, mx); if (mx === B[b-i].h) idx = i; }
+      else { mn = Math.min(B[b-i].l, mn); if (mn === B[b-i].l) idx = i; }
+    }
+    if (useob && b - idx - 1 >= 0){
+      if (useMax){ if (B[b-idx-1].h > B[b-idx].h) idx++; }
+      else { if (B[b-idx-1].l < B[b-idx].l) idx++; }
+    }
+    return idx;
+  }
+  function fnOB(bull, cords, idx, b){
+    var j = b - idx; if (j < 0) return;
+    var vol = B[j].v + B[b - Math.max(idx-1, 0)].v + B[b - Math.max(idx-2, 0)].v;
+    var top = bull ? cords : B[j].h, btm = bull ? B[j].l : cords;
+    newObs.push({bull:bull, top:top, btm:btm, idx:idx, vol:vol, avg:VA[j]});
+    (bull ? blob : brob).unshift({bull:bull, top:top, btm:btm, avg:(top+btm)/2, loc:j, vol:B[j].v});
+  }
+  function ovl(s, c){
+    return (s.btm > c.btm && s.btm < c.top) || (s.top < c.top && s.btm > c.btm) ||
+           (s.top > c.top && s.btm < c.btm) || (s.top < c.top && s.top > c.btm);
+  }
+  function overlap(){
+    var i;
+    for (i = blob.length - 1; i >= 1; i--) if (i < blob.length && ovl(blob[i], blob[0])) blob.splice(i, 1);
+    for (i = brob.length - 1; i >= 1; i--) if (i < brob.length && ovl(brob[i], brob[0])) brob.splice(i, 1);
+    if (blob.length && brob.length) for (i = blob.length - 1; i >= 0; i--){
+      if (!blob.length || !brob.length) break; if (i >= blob.length) continue;
+      if (ovl(blob[i], brob[0])) blob.splice(0, 1);
+    }
+    if (blob.length && brob.length) for (i = brob.length - 1; i >= 0; i--){
+      if (!blob.length || !brob.length) break; if (i >= brob.length) continue;
+      if (ovl(brob[i], blob[0])) brob.splice(0, 1);
+    }
+  }
+  function mitigate(x){
+    var i;
+    for (i = blob.length - 1; i >= 0; i--) if (Math.min(x.c, x.o) < blob[i].btm) blob.splice(i, 1);
+    for (i = brob.length - 1; i >= 0; i--) if (Math.max(x.c, x.o) > brob[i].top) brob.splice(i, 1);
+  }
+
+  function structureStep(b){
+    var x = B[b], p = B[b-1] || x;
+    var idbull = find(b, false, true), idbear = find(b, true, true);
+    var jb = Math.max(0, b - idbear), ju = Math.max(0, b - idbull);
+    var btmP = (B[jb].h - A200[jb]) < B[jb].l ? B[jb].l : B[jb].h - A200[jb];
+    var topP = (B[ju].l + A200[ju]) > B[ju].h ? B[ju].h : B[ju].l + A200[ju];
+
+    if (b - 2*L >= w0){
+      var c = b - L, ch = B[c].h, cl = B[c].l, isH = true, isL = true;
+      for (var k = 1; k <= L; k++){
+        if (!(ch > B[c-k].h) || !(ch >= B[c+k].h)) isH = false;
+        if (!(cl < B[c-k].l) || !(cl <= B[c+k].l)) isL = false;
+      }
+      if (isH){ phn.unshift(c); php.unshift(ch); }
+      if (isL){ pln.unshift(c); plp.unshift(cl); }
+    }
+    if (php.length && x.h > php[0]){ php = []; phn = []; }
+    if (plp.length && x.l < plp[0]){ plp = []; pln = []; }
+
+    var cu = false, cd = false;
+    if (isNaN(up)) up = x.h;
+    if (isNaN(dn)) dn = x.l;
+    if (x.h > up){ up = x.h; dn = x.l; cu = true; }
+    if (x.l < dn){ up = x.h; dn = x.l; cd = true; }
+
+    if (ms.start === 0) ms = {start:1, bos:x.h, choch:x.l, loc:b, temp:b, trend:0, main:NaN, xloc:b};
+
+    if (ms.start === 1){
+      if (x.l <= ms.choch && x.c >= ms.choch){ ms.choch = x.l; ms.xloc = b; }
+      else if (x.h >= ms.bos && x.c <= ms.bos){ ms.bos = x.h; ms.xloc = b; }
+      else if (x.c <= ms.choch){
+        fnOB(true, topP, idbull, b);
+        ms.trend = -1; ms.choch = ms.bos; ms.bos = NaN; ms.start = 2; ms.loc = b; ms.main = x.l; ms.temp = b; ms.xloc = b;
+      } else if (x.c >= ms.bos){
+        fnOB(false, btmP, idbear, b);
+        ms.trend = 1; ms.bos = NaN; ms.start = 2; ms.loc = b; ms.main = x.h; ms.temp = b; ms.xloc = b;
+      }
+    }
+
+    if (ms.start === 2){
+      var tr = ms.trend, id;
+      if (tr === -1){
+        if (x.l <= ms.main){ ms.main = x.l; ms.temp = b; }
+        if (b % L === 0 && !isNaN(ms.bos) && php.length > 0 && php[0] < ms.choch){
+          ms.choch = php[0]; ms.loc = phn[0]; ms.xloc = phn[0]; ms.temp = phn[0];
+        }
+        if (isNaN(ms.bos) && cu && x.c > x.o && p.c > p.o){ ms.bos = ms.main; ms.loc = ms.temp; ms.xloc = ms.loc; }
+        if (!isNaN(ms.bos) && x.l <= ms.bos && x.c >= ms.bos){ ms.bos = x.l; ms.xloc = b; }
+        else if (!isNaN(ms.bos) && x.c <= ms.bos){
+          fnOB(false, btmP, idbear, b);
+          id = find(b, true, false); ms.xloc = b; ms.bos = NaN; ms.choch = B[b-id].h; ms.loc = b - id;
+        }
+        if (x.h >= ms.choch && x.c <= ms.choch){ ms.choch = x.h; ms.xloc = b; }
+        else if (x.c >= ms.choch){
+          fnOB(true, topP, idbull, b);
+          id = find(b, false, false);
+          ms.choch = isNaN(ms.bos) ? B[b-id].l : ms.bos;
+          ms.bos = NaN; ms.main = x.h; ms.trend = 1; ms.loc = b; ms.xloc = b; ms.temp = b;
+        }
+      } else if (tr === 1){
+        if (x.h >= ms.main){ ms.main = x.h; ms.temp = b; }
+        if (isNaN(ms.bos) && cd && x.c < x.o && p.c < p.o){ ms.bos = ms.main; ms.loc = ms.temp; ms.xloc = ms.loc; }
+        if (b % L === 0 && !isNaN(ms.bos) && plp.length > 0 && plp[0] > ms.choch){
+          ms.choch = plp[0]; ms.loc = pln[0]; ms.xloc = pln[0]; ms.temp = pln[0];
+        }
+        if (!isNaN(ms.bos) && x.h >= ms.bos && x.c <= ms.bos){ ms.bos = x.h; ms.xloc = b; }
+        else if (!isNaN(ms.bos) && x.c >= ms.bos){
+          fnOB(true, topP, idbull, b);
+          id = find(b, false, false); ms.xloc = b; ms.bos = NaN; ms.choch = B[b-id].l; ms.loc = b - id;
+        }
+        if (x.l <= ms.choch && x.c >= ms.choch){ ms.choch = x.l; ms.xloc = b; }
+        else if (x.c <= ms.choch){
+          fnOB(false, btmP, idbear, b);
+          id = find(b, true, false);
+          ms.choch = isNaN(ms.bos) ? B[b-id].h : ms.bos;
+          ms.bos = NaN; ms.main = x.l; ms.trend = -1; ms.loc = b; ms.temp = b; ms.xloc = b;
+        }
+      }
+    }
+    mitigate(x);
+    overlap();
+  }
+
+  function closeSetup(s, px, kind, b){
+    var w = CFG.share / 100, rem = (px - s.entry) / s.risk * s.dir, r1 = (s.tp1 - s.entry) / s.risk * s.dir;
+    var r = s.state === 2 ? w * r1 + (1 - w) * rem : rem;
+    st.closed++; st.sumR += r;
+    if (s.state === 2) st.tp1++;
+    if (kind === "TP2") st.tp2++;
+    if (kind === "SL" && s.state === 1) st.losses++;
+    if (kind === "TIME") st.timeouts++;
+    s.done = true; s.r = r; s.exit = b; s.kind = kind;
+  }
+
+  function auRun(b){
+    var x = B[b], i, s;
+    for (i = setups.length - 1; i >= 0; i--){
+      s = setups[i];
+      if (s.done || s.created === b) continue;
+      var d = s.dir, jf = false;
+      if (s.state === 0){
+        var touched = d === 1 ? x.l <= s.entry : x.h >= s.entry;
+        if (touched){ s.state = 1; s.fill = b; jf = true; }
+        else if (b - s.created >= CFG.wait){ setups.splice(i, 1); st.cancelled++; continue; }
+      }
+      if (s.state === 1){
+        var sh = d === 1 ? x.l <= s.sl : x.h >= s.sl, t1 = d === 1 ? x.h >= s.tp1 : x.l <= s.tp1;
+        if (sh) closeSetup(s, s.sl, "SL", b);
+        else if (t1 && !jf){ s.state = 2; s.tp1Bar = b; }
+        else if (b - s.fill >= CFG.maxBars) closeSetup(s, x.c, "TIME", b);
+      } else if (s.state === 2){
+        var sh2 = d === 1 ? x.l <= s.entry : x.h >= s.entry, t2 = d === 1 ? x.h >= s.tp2 : x.l <= s.tp2;
+        if (sh2) closeSetup(s, s.entry, "BE", b);
+        else if (t2) closeSetup(s, s.tp2, "TP2", b);
+        else if (b - s.fill >= CFG.maxBars) closeSetup(s, x.c, "TIME", b);
+      }
+    }
+    var open = 0;
+    setups.forEach(function(q){ if (!q.done) open++; });
+    newObs.forEach(function(nb){
+      var ratio = nb.avg > 0 ? nb.vol / (3 * nb.avg) : NaN;
+      var volOk = isNaN(ratio) || ratio >= CFG.minVol;
+      var edge = nb.bull ? nb.top : nb.btm, dist = Math.abs(x.c - edge) / x.c * 100;
+      var distOk = CFG.maxDist <= 0 || dist <= CFG.maxDist;
+      var entry = (nb.top + nb.btm) / 2, a = A14[b];
+      var sl = nb.bull ? nb.btm - CFG.slBuf * a : nb.top + CFG.slBuf * a, risk = Math.abs(entry - sl);
+      var sideOk = nb.bull ? entry < x.c : entry > x.c;
+      var riskOk = risk >= CFG.minRisk * a && risk <= CFG.maxRisk * a;
+      if (volOk && distOk && sideOk && riskOk){
+        for (var k = setups.length - 1; k >= 0; k--){
+          var w = setups[k];
+          if (!w.done && w.state === 0){ setups.splice(k, 1); st.cancelled++; open--; }
+        }
+        if (open < CFG.maxOpen){
+          var dir = nb.bull ? 1 : -1;
+          setups.push({dir:dir, entry:entry, sl:sl, risk:risk, tp1:entry + dir*risk*CFG.rr1,
+            tp2:entry + dir*risk*Math.max(CFG.rr2, CFG.rr1 + 0.1), created:b, x0:b - nb.idx,
+            state:0, done:false, ratio:ratio});
+          open++;
+        }
+      }
+    });
+  }
+
+  for (var b = 0; b < N; b++){
+    newObs = [];
+    if (b > N - 1 - CFG.win) structureStep(b);
+    auRun(b);
+  }
+  return {blob:blob, brob:brob, setups:setups, st:st};
+}
+if (typeof module !== "undefined") module.exports = {computeSMC:computeSMC, CFG:CFG};
+
+</script>
+<script>
+var CHANNEL_URL = "https://t.me/"; // TODO: ссылка на канал Marshall Trade
+var PAIRS = ["BTCUSDT","ETHUSDT","SOLUSDT","ZECUSDT","BNBUSDT"];
+var TFS = [["1m","1м"],["5m","5м"],["15m","15м"],["1h","1ч"],["4h","4ч"]];
+var REST = ["https://data-api.binance.vision","https://api.binance.com"];
+var WSURL = "wss://data-stream.binance.vision/ws/";
+var TZ = -new Date().getTimezoneOffset() * 60;
+var COL = {bullOb:"rgba(22,199,132,0.13)", bullLn:"#16c784", bearOb:"rgba(234,57,67,0.13)", bearLn:"#ea3943",
+  tp:"#16c784", sl:"#ea3943", entry:"#e3b54f", tpF:"rgba(22,199,132,0.14)", slF:"rgba(234,57,67,0.14)"};
+
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor("#07090d"); tg.setBackgroundColor("#07090d"); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }catch(e){} }
+var haptic = function(){ try{ tg && tg.HapticFeedback.selectionChanged(); }catch(e){} };
+var $ = function(id){ return document.getElementById(id); };
+
+document.querySelectorAll("nav button").forEach(function(b){ b.onclick = function(){
+  haptic();
+  document.querySelectorAll("nav button").forEach(function(x){ x.classList.toggle("on", x === b); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.id === b.dataset.t); });
+  if (b.dataset.t === "t-chart") setTimeout(resize, 30);
+};});
+
+var pair = "BTCUSDT", tf = "15m", BARS = [], LIVE = null, R = null, DEC = 2, ws = null, pollT = null, loadId = 0;
+var show = {ob:true, setup:true, hist:true, vol:true};
+
+function chips(el, items, cur, cls, onPick){
+  el.innerHTML = "";
+  items.forEach(function(it){
+    var c = document.createElement("button");
+    c.className = cls + (it[0] === cur ? " on" : ""); c.textContent = it[1];
+    c.onclick = function(){ haptic(); onPick(it[0]); };
+    el.appendChild(c);
+  });
+}
+function drawControls(){
+  chips($("pairs"), PAIRS.map(function(p){ return [p, p.replace("USDT","/USDT")]; }), pair, "chip", function(v){ pair = v; drawControls(); load(); });
+  chips($("tfs"), TFS, tf, "", function(v){ tf = v; drawControls(); load(); });
+}
+document.querySelectorAll(".lg").forEach(function(el){ el.onclick = function(){
+  haptic(); var k = el.dataset.k; show[k] = !show[k]; el.classList.toggle("on", show[k]);
+  if (k === "vol") volS.applyOptions({visible:show.vol});
+};});
+
+// ---- chart ----
+var LC = window.LightweightCharts;
+var chart = LC.createChart($("chart"), {
+  layout:{background:{type:"solid", color:"#080b10"}, textColor:"#7d8896", fontSize:11},
+  grid:{vertLines:{color:"rgba(255,255,255,0.035)"}, horzLines:{color:"rgba(255,255,255,0.035)"}},
+  rightPriceScale:{borderVisible:false, scaleMargins:{top:0.08, bottom:0.12}},
+  timeScale:{borderVisible:false, timeVisible:true, secondsVisible:false, rightOffset:14},
+  crosshair:{mode:0}, localization:{locale:"ru-RU"}, handleScale:{axisPressedMouseMove:true}
+});
+var candle = chart.addCandlestickSeries({upColor:"#16c784", downColor:"#ea3943", borderVisible:false, wickUpColor:"#16c784", wickDownColor:"#ea3943"});
+var volS = chart.addHistogramSeries({priceScaleId:"vol", priceFormat:{type:"volume"}, lastValueVisible:false, priceLineVisible:false});
+chart.priceScale("vol").applyOptions({scaleMargins:{top:0.82, bottom:0}});
+var ov = $("ov"), octx = ov.getContext("2d");
+function resize(){
+  var bx = $("chart").parentNode, w = bx.clientWidth, h = bx.clientHeight;
+  chart.resize(w, h);
+  var d = window.devicePixelRatio || 1;
+  ov.width = w * d; ov.height = h * d; ov.style.width = w + "px"; ov.style.height = h + "px";
+  octx.setTransform(d, 0, 0, d, 0, 0);
+}
+window.addEventListener("resize", resize);
+
+function toC(b){ return {time:b.t + TZ, open:b.o, high:b.h, low:b.l, close:b.c}; }
+function toV(b){ return {time:b.t + TZ, value:b.v, color:b.c >= b.o ? "rgba(22,199,132,0.35)" : "rgba(234,57,67,0.35)"}; }
+function fmt(p){ return isFinite(p) ? p.toLocaleString("ru-RU", {minimumFractionDigits:DEC, maximumFractionDigits:DEC}) : "—"; }
+function fmtV(v){ return v >= 1e9 ? (v/1e9).toFixed(2) + "B" : v >= 1e6 ? (v/1e6).toFixed(2) + "M" : v >= 1e3 ? (v/1e3).toFixed(1) + "K" : v.toFixed(1); }
+function fmtR(r){ return (r >= 0 ? "+" : "−") + Math.abs(r).toFixed(2) + "R"; }
+
+// ---- data ----
+function getJSON(path){
+  var i = 0;
+  return new Promise(function(res, rej){
+    (function next(){
+      if (i >= REST.length) return rej(new Error("net"));
+      fetch(REST[i] + path).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(res).catch(function(){ i++; next(); });
+    })();
+  });
+}
+function mapK(k){ return {t:k[0]/1000, o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5], ct:k[6]}; }
+async function load(){
+  var my = ++loadId;
+  $("msg").style.display = "grid"; $("msg").textContent = "Загружаем график…";
+  stopLive();
+  try{
+    var q = "/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=1000";
+    var a = await getJSON(q), b = [];
+    try{ b = await getJSON(q + "&endTime=" + (a[0][0] - 1)); }catch(e){}
+    if (my !== loadId) return;
+    var all = b.concat(a).map(mapK);
+    LIVE = all[all.length-1].ct > Date.now() ? all.pop() : null;
+    BARS = all;
+    var last = (LIVE || BARS[BARS.length-1]).c;
+    DEC = last >= 10000 ? 1 : last >= 10 ? 2 : last >= 1 ? 3 : 5;
+    candle.applyOptions({priceFormat:{type:"price", precision:DEC, minMove:Math.pow(10, -DEC)}});
+    var view = LIVE ? BARS.concat([LIVE]) : BARS;
+    candle.setData(view.map(toC)); volS.setData(view.map(toV));
+    chart.timeScale().setVisibleLogicalRange({from:view.length - 110, to:view.length + 12});
+    $("symTxt").textContent = pair.replace("USDT","/USDT") + " · Binance";
+    recompute(); ticker(); startLive();
+    $("msg").style.display = "none";
+  }catch(e){
+    if (my === loadId) $("msg").textContent = "Не удалось загрузить данные. Проверь интернет и попробуй ещё раз.";
+  }
+}
+function recompute(){ R = computeSMC(BARS); renderCards(); }
+function onBar(bar, closed){
+  if (closed){
+    var last = BARS[BARS.length-1];
+    if (last && last.t === bar.t) BARS[BARS.length-1] = bar; else BARS.push(bar);
+    LIVE = null; recompute();
+  } else LIVE = bar;
+  candle.update(toC(bar)); volS.update(toV(bar));
+  $("pxTxt").textContent = fmt(bar.c);
+}
+function stopLive(){ if (ws){ ws.onclose = null; try{ ws.close(); }catch(e){} ws = null; } if (pollT){ clearInterval(pollT); pollT = null; } setLive(false); }
+function setLive(on){ $("dot").classList.toggle("on", on); $("liveTxt").textContent = on ? "live" : "офлайн"; }
+function startLive(){
+  var my = loadId;
+  try{
+    ws = new WebSocket(WSURL + pair.toLowerCase() + "@kline_" + tf);
+    ws.onopen = function(){ setLive(true); };
+    ws.onmessage = function(e){
+      if (my !== loadId) return;
+      var k = JSON.parse(e.data).k;
+      onBar({t:k.t/1000, o:+k.o, h:+k.h, l:+k.l, c:+k.c, v:+k.v, ct:k.T}, k.x);
+    };
+    ws.onclose = function(){ if (my === loadId) startPoll(); };
+  }catch(e){ startPoll(); }
+}
+function startPoll(){
+  var my = loadId; setLive(true); if (pollT) return;
+  pollT = setInterval(function(){
+    if (my !== loadId) return;
+    getJSON("/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=2").then(function(a){
+      a.map(mapK).forEach(function(b){
+        var last = BARS[BARS.length-1];
+        if (b.ct <= Date.now()){ if (!last || b.t >= last.t) onBar(b, true); }
+        else onBar(b, false);
+      });
+    }).catch(function(){});
+  }, 5000);
+}
+function ticker(){
+  getJSON("/api/v3/ticker/24hr?symbol=" + pair).then(function(t){
+    var ch = +t.priceChangePercent;
+    $("pxTxt").textContent = fmt(+t.lastPrice);
+    var el = $("chgTxt"); el.textContent = (ch >= 0 ? "+" : "") + ch.toFixed(2) + "% за 24ч";
+    el.className = "chg " + (ch >= 0 ? "up" : "dn");
+  }).catch(function(){});
+}
+setInterval(ticker, 30000);
+
+// ---- overlay drawing ----
+function pill(txt, x, y, bg, fg, paneW){
+  octx.font = "600 10.5px -apple-system,Segoe UI,Roboto,sans-serif";
+  var w = octx.measureText(txt).width + 10, h = 17;
+  x = Math.min(x, paneW - w - 2);
+  octx.fillStyle = bg; roundRect(x, y - h/2, w, h, 4); octx.fill();
+  octx.fillStyle = fg; octx.textBaseline = "middle"; octx.fillText(txt, x + 5, y + 0.5);
+}
+function roundRect(x, y, w, h, r){ octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); }
+function hline(x0, x1, y, color, dash, width){ octx.strokeStyle = color; octx.lineWidth = width || 1; octx.setLineDash(dash || []); octx.beginPath(); octx.moveTo(x0, Math.round(y) + 0.5); octx.lineTo(x1, Math.round(y) + 0.5); octx.stroke(); octx.setLineDash([]); }
+
+function draw(){
+  requestAnimationFrame(draw);
+  var W = ov.clientWidth, H = ov.clientHeight;
+  octx.clearRect(0, 0, W, H);
+  if (!R || !BARS.length) return;
+  var ts = chart.timeScale(), paneW = W - chart.priceScale("right").width(), paneH = H - ts.height();
+  var X = function(i){ return ts.logicalToCoordinate(i); }, Y = function(p){ return candle.priceToCoordinate(p); };
+  var nowX = X(BARS.length + (LIVE ? 1 : 0));
+  octx.save(); octx.beginPath(); octx.rect(0, 0, paneW, paneH); octx.clip();
+
+  if (show.ob){
+    [[R.blob, true], [R.brob, false]].forEach(function(pr){
+      var list = pr[0].slice(0, CFG.oblast), tot = 0;
+      list.forEach(function(o){ tot += o.vol; });
+      list.forEach(function(o){
+        var x0 = X(o.loc), y1 = Y(o.top), y2 = Y(o.btm), ym = Y(o.avg);
+        if (x0 === null || y1 === null || y2 === null) return;
+        octx.fillStyle = pr[1] ? COL.bullOb : COL.bearOb;
+        octx.fillRect(x0, Math.min(y1, y2), paneW - x0, Math.max(1, Math.abs(y2 - y1)));
+        octx.fillStyle = pr[1] ? COL.bullLn : COL.bearLn; octx.fillRect(x0, Math.min(y1, y2), 2, Math.max(1, Math.abs(y2 - y1)));
+        if (ym !== null) hline(x0, paneW, ym, pr[1] ? "rgba(22,199,132,0.55)" : "rgba(234,57,67,0.55)", [4, 4]);
+        if (ym !== null) pill(fmtV(o.vol) + " (" + Math.floor(o.vol / tot * 100) + "%)", nowX + 4, ym, "rgba(8,11,16,0.85)", pr[1] ? COL.bullLn : COL.bearLn, paneW);
+      });
+    });
+  }
+
+  var setups = R.setups, done = setups.filter(function(s){ return s.done; }).slice(-CFG.keep);
+  var open = setups.filter(function(s){ return !s.done; });
+  var list = (show.hist ? done : []).concat(show.setup ? open : []);
+  list.forEach(function(s){
+    var x0 = X(s.x0), x1 = s.done ? X(s.exit + 1) : nowX;
+    var ye = Y(s.entry), ys = Y(s.sl), y1 = Y(s.tp1), y2 = Y(s.tp2);
+    if (x0 === null || x1 === null || ye === null || ys === null || y2 === null) return;
+    var a = s.done ? 0.6 : 1;
+    octx.globalAlpha = a;
+    octx.fillStyle = COL.slF; octx.fillRect(x0, Math.min(ye, ys), x1 - x0, Math.abs(ys - ye));
+    octx.fillStyle = COL.tpF; octx.fillRect(x0, Math.min(ye, y2), x1 - x0, Math.abs(y2 - ye));
+    hline(x0, x1, ye, COL.entry, s.state === 0 ? [5, 4] : [], 1.5);
+    hline(x0, x1, ys, COL.sl, [], 1);
+    if (y1 !== null) hline(x0, x1, y1, COL.tp, [2, 3], 1);
+    hline(x0, x1, y2, COL.tp, [], 1);
+    var side = s.dir === 1 ? "LONG" : "SHORT";
+    if (!s.done){
+      pill((s.state === 0 ? "⏳ " : "● ") + side + " " + fmt(s.entry), x1 + 4, ye, COL.entry, "#141006", paneW);
+      pill((s.state === 2 ? "SL → BE " : "SL ") + fmt(s.sl), x1 + 4, ys, COL.sl, "#fff", paneW);
+      if (y1 !== null) pill((s.state === 2 ? "✓ TP1 " : "TP1 ") + fmt(s.tp1), x1 + 4, y1, COL.tp, "#fff", paneW);
+      pill("TP2 " + fmt(s.tp2), x1 + 4, y2, COL.tp, "#fff", paneW);
+    } else {
+      var win = s.r > 0.01, be = Math.abs(s.r) <= 0.01;
+      var tag = s.kind === "TP2" ? "✓✓ TP2" : s.kind === "SL" ? "✗ стоп" : s.kind === "BE" ? "✓ TP1 · БУ" : "время";
+      var yy = s.kind === "TP2" ? y2 : s.kind === "SL" ? ys : ye;
+      pill(side + " " + tag + " " + fmtR(s.r), x0 + 3, (yy + ye) / 2, win ? COL.tp : be ? "#5b6675" : COL.sl, "#fff", paneW);
+      if (s.tp1Bar !== undefined && y1 !== null){
+        var xt = X(s.tp1Bar);
+        if (xt !== null){ octx.fillStyle = "#fff"; octx.font = "800 12px sans-serif"; octx.textBaseline = "middle"; octx.fillText("✓", xt - 4, y1 - 9); }
+      }
+    }
+    octx.globalAlpha = 1;
+  });
+  octx.restore();
+}
+
+// ---- cards ----
+function renderCards(){
+  var setups = R.setups, open = setups.filter(function(s){ return !s.done; });
+  var cur = open.filter(function(s){ return s.state > 0; }).pop() || open.pop();
+  var tfName = TFS.filter(function(t){ return t[0] === tf; })[0][1];
+  var h = '<h3>Текущий сетап<small>' + pair.replace("USDT","/USDT") + ' · ' + tfName + '</small></h3>';
+  if (cur){
+    var st = cur.state === 0 ? "⏳ Лимитный ордер ждёт возврата цены в ордер-блок" :
+             cur.state === 1 ? "● В сделке — ждём TP1" : "✓ TP1 взят, стоп перенесён в безубыток — ждём TP2";
+    h = '<h3>Текущий сетап <span class="badge ' + (cur.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span><small>' + pair.replace("USDT","/USDT") + ' · ' + tfName + '</small></h3>' +
+      '<div class="lv"><div><span>ВХОД</span><b>' + fmt(cur.entry) + '</b></div><div><span>СТОП</span><b class="dn">' + fmt(cur.sl) + '</b></div>' +
+      '<div><span>TP1 · 1.5R</span><b class="up">' + fmt(cur.tp1) + '</b></div><div><span>TP2 · 3R</span><b class="up">' + fmt(cur.tp2) + '</b></div></div>' +
+      '<div class="status">' + st + (isFinite(cur.ratio) ? ' · объём блока x' + cur.ratio.toFixed(1) : '') + '</div>';
+  } else h += '<div class="status">Сейчас активного сетапа нет. Ждём новый объёмный ордер-блок — позиция появится на графике автоматически.</div>';
+  $("setupCard").innerHTML = h;
+
+  var s = R.st, c = s.closed, pct = function(a){ return c ? Math.round(a / c * 100) + "%" : "—"; };
+  var done = setups.filter(function(x){ return x.done; }).slice(-5).reverse();
+  var rows = done.map(function(x){
+    var d = new Date((BARS[x.created].t) * 1000);
+    var tm = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth()+1)).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    var k = x.kind === "TP2" ? "TP2 ✓✓" : x.kind === "SL" ? "Стоп" : x.kind === "BE" ? "TP1 ✓ · БУ" : "По времени";
+    return '<div class="tr"><span class="badge ' + (x.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span><span class="tm">' + tm + '</span><span>' + k + '</span><span class="res ' + (x.r > 0.01 ? 'up' : x.r < -0.01 ? 'dn' : '') + '">' + fmtR(x.r) + '</span></div>';
+  }).join("");
+  $("statCard").innerHTML = '<h3>Результаты на истории<small>' + tfName + ' · ' + c + ' сделок</small></h3>' +
+    '<div class="stats"><div><b class="up">' + pct(s.tp1) + '</b><span>дошли до TP1</span></div><div><b class="up">' + pct(s.tp2) + '</b><span>дошли до TP2</span></div>' +
+    '<div><b class="' + (s.sumR >= 0 ? 'up' : 'dn') + '">' + fmtR(s.sumR) + '</b><span>итог в R</span></div></div>' +
+    (rows ? '<div class="trades">' + rows + '</div>' : '') +
+    '<p class="note" style="margin-bottom:0">Считается по загруженной истории графика, без комиссий и проскальзывания. 1R = риск на сделку.</p>';
+}
+
+// ---- sessions ----
+var SESSIONS = [["Сидней", 22, 7], ["Токио (Азия)", 0, 9], ["Лондон", 8, 17], ["Нью-Йорк", 13, 22]];
+var pad = function(n){ return String(n).padStart(2, "0"); };
+function localHM(u){ var d = new Date(); d.setUTCHours(u, 0, 0, 0); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function isOpen(h, a, b){ return a < b ? (h >= a && h < b) : (h >= a || h < b); }
+function drawSessions(){
+  var now = new Date();
+  $("clock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  var h = now.getUTCHours() + now.getUTCMinutes() / 60;
+  $("sessions").innerHTML = SESSIONS.map(function(s){
+    var live = isOpen(h, s[1], s[2]);
+    return '<div class="card sess"><div><h3 style="margin:0 0 2px">' + s[0] + '</h3><p>' + localHM(s[1]) + ' – ' + localHM(s[2]) + '</p></div><span class="st ' + (live ? 'on">● Открыта' : '">Закрыта') + '</span></div>';
+  }).join("");
+}
+drawSessions(); setInterval(drawSessions, 30000);
+
+$("trialBtn").onclick = function(){
+  haptic();
+  if (tg && tg.sendData){ try{ tg.sendData("trial"); return; }catch(e){} }
+  alert("Напиши боту /trial, чтобы включить пробный период");
+};
+$("channelBtn").onclick = function(){ haptic(); if (tg) tg.openTelegramLink(CHANNEL_URL); else window.open(CHANNEL_URL, "_blank"); };
+
+drawControls(); resize(); load(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>
