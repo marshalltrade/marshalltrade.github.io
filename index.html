@@ -774,25 +774,34 @@ function money(v){ var d = v >= 10000 ? 0 : v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1
 async function coinState(p){
   var q = "/api/v3/klines?symbol=" + p + "&interval=", closed = function(a){ a = a.map(mapK); if (a[a.length-1].ct > Date.now()) a.pop(); return a; };
   var r = await Promise.all([getJSON(q + "1h&limit=1000"), getJSON(q + "4h&limit=600"), getJSON(q + "1d&limit=2"), getJSON("/api/v3/ticker/24hr?symbol=" + p)]);
-  var h1 = closed(r[0]), h4 = closed(r[1]), s4 = computeSetup(h4), px = +r[3].lastPrice;
+  var far = [], h1 = closed(r[0]), h4 = closed(r[1]), s4 = computeSetup(h4), px = +r[3].lastPrice;
   var lv = computeMarks(h1).next.map(function(n){ return {p:n.p, n:n.d === 1 ? "ближайшего максимума" : "ближайшего минимума"}; });
   lv.push({p:+r[2][0][2], n:"максимума прошлого дня"}, {p:+r[2][0][3], n:"минимума прошлого дня"});
-  var near = function(up){ return lv.filter(function(l){ return up ? l.p > px : l.p < px; }).sort(function(a, b){ return Math.abs(a.p - px) - Math.abs(b.p - px); })[0]; };
+  // запас на случай новых максимумов и минимумов: прошлые развороты на 4ч
+  for (var i = 6; i < h4.length - 6; i++){
+    var w = h4.slice(i - 6, i + 7), H = h4[i].h, L = h4[i].l;
+    if (w.every(function(x){ return x.h <= H; })) far.push({p:H, n:"прошлого максимума на 4ч"});
+    if (w.every(function(x){ return x.l >= L; })) far.push({p:L, n:"прошлого минимума на 4ч"});
+  }
+  var near = function(up, from){ return (from || lv).filter(function(l){ return up ? l.p > px : l.p < px; }).sort(function(a, b){ return Math.abs(a.p - px) - Math.abs(b.p - px); })[0]; };
   var ext = function(up){ var b = h1.slice(-72), v = up ? Math.max.apply(0, b.map(function(x){ return x.h; })) : Math.min.apply(0, b.map(function(x){ return x.l; })); return (up ? v > px : v < px) ? {p:v, n:up ? "максимума трёх дней" : "минимума трёх дней"} : null; };
   var d1 = computeSetup(h1);
-  return {p:p, n:p.replace("USDT", ""), h1:h1, log:d1.log, px:px, ch:+r[3].priceChangePercent, t4:s4.sides[h4.length-1] || 0, deal:d1.deal, last:h1[h1.length-1], up:near(true) || ext(true), dn:near(false) || ext(false)};
+  return {p:p, n:p.replace("USDT", ""), h1:h1, log:d1.log, px:px, ch:+r[3].priceChangePercent, t4:s4.sides[h4.length-1] || 0, deal:d1.deal, last:h1[h1.length-1], up:near(true) || ext(true) || near(true, far), dn:near(false) || ext(false) || near(false, far)};
 }
 function dealTxt(c){
   var d = c.deal; if (!d) return ["none", "НЕТ СЕТАПА", "Ждём смену тренда на 1ч"];
   if (!d.live) return ["none", "НЕТ СЕТАПА", (d.end === "TP2" ? "TP2 взят" : d.end === "BE" ? "TP1 взят, остаток в ноль" : "Прошлый закрыт по стопу") + ", ждём новый"];
   var to = d.half ? d.tp2 : d.tp1, left = Math.max(0, d.dir * (to - c.px) / c.px * 100);
-  return [d.dir === 1 ? "long" : "short", d.dir === 1 ? "LONG" : "SHORT", "1ч. " + (d.half ? "TP1 взят, до TP2 " : "До TP1 ") + left.toFixed(1) + "%"];
+  var k = d.dir === 1 ? ["long", "LONG"] : ["short", "SHORT"];
+  if (d.dir * (c.px - d.stop) <= 0) return k.concat("1ч. Цена у " + (d.half ? "входа" : "стопа") + ", ждём закрытия часа");
+  if (left === 0) return k.concat("1ч. Цена дошла до " + (d.half ? "TP2" : "TP1"));
+  return [k[0], k[1], "1ч. " + (d.half ? "TP1 взят, до TP2 " : "До TP1 ") + left.toFixed(1) + "%"];
 }
 function dirTxt(v){ return v === 1 ? '<i class="up" style="font-style:normal">вверх</i>' : v === -1 ? '<i class="dn" style="font-style:normal">вниз</i>' : "нет данных"; }
 function lookTxt(c){
   var dUp = c.up ? (c.up.p - c.px) / c.px * 100 : 99, dDn = c.dn ? (c.px - c.dn.p) / c.px * 100 : 99, up = dUp < dDn, l = up ? c.up : c.dn, m = Math.min(dUp, dDn), d = c.deal;
   if (l && m <= 0.8) return c.n + " в " + m.toFixed(1) + "% от " + l.n + ", это " + money(l.p) + ". " + (up ? "Над ним" : "Под ним") + " стоят чужие стопы. Закрытие часа " + (up ? "выше" : "ниже") + " подтвердит пробой, а быстрый возврат покажет, что это был сбор стопов.";
-  if (d && d.live && c.t4 && d.dir !== c.t4) return c.n + ": сетап на 1ч смотрит против 4ч. Такие сделки чаще всего короткие: первый тейк важнее второго.";
+  if (d && d.live && c.t4 && d.dir !== c.t4) return c.n + ": сетап на 1ч смотрит против 4ч. Это может оказаться откатом, поэтому первый тейк здесь важнее второго.";
   if (d && d.live && d.dir === c.t4) return c.n + ": 1ч и 4ч смотрят в одну сторону, " + (d.dir === 1 ? "вверх" : "вниз") + ". Ближайшее препятствие: " + money(d.dir === 1 ? (c.up || d).p || d.tp1 : (c.dn || d).p || d.tp1) + ".";
   return c.n + " между уровнями " + (c.dn ? money(c.dn.p) : "") + " и " + (c.up ? money(c.up.p) : "") + ". В середине лучше ждать, а не угадывать.";
 }
