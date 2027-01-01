@@ -76,8 +76,21 @@ main{padding:0 12px}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
 .pro{background:linear-gradient(160deg,#1e180a,var(--p1) 65%);border-color:rgba(227,181,79,.35)}
 .pro ul{list-style:none;margin:10px 0}
-.pro li{padding:5px 0;font-size:14px}
-.pro li::before{content:"✓  ";color:var(--gold);font-weight:800}
+.pro li,.proul li{padding:5px 0;font-size:14px}
+.pro li::before,.proul li::before{content:"✓  ";color:var(--gold);font-weight:800}
+.cta{display:flex;align-items:center;gap:12px;cursor:pointer;background:linear-gradient(160deg,#1e180a,var(--p1) 65%);border-color:rgba(227,181,79,.35)}
+.cta b{display:block;font-size:14.5px;color:var(--text)}.cta span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.cta i{margin-left:auto;font-style:normal;font-size:22px;color:var(--gold)}
+details{border-top:1px solid var(--line);padding:11px 0}details:first-of-type{border-top:0}
+summary{list-style:none;cursor:pointer;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--gold);font-size:18px;line-height:1}details[open] summary::after{content:"−"}
+details p{padding-top:8px;line-height:1.55}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label{font-size:11.5px;color:var(--muted);font-weight:700}
+.f input{width:100%;margin-top:4px;background:#0a0e14;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:16px;padding:10px;font-variant-numeric:tabular-nums}
+.step{display:flex;gap:12px;padding:9px 0}.step>b{flex:0 0 26px;height:26px;border-radius:50%;background:rgba(227,181,79,.15);color:var(--gold);display:grid;place-items:center;font-size:13px}
+.step div{font-size:13.5px;line-height:1.5}.step div span{color:var(--muted);display:block;font-size:12.5px}
+.it{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
+.it div{flex:1}.it b{display:block;font-size:13.5px}.it span{font-size:12.5px;color:var(--muted)}.it a{color:var(--gold);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(10,13,18,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
 nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:5px 0;cursor:pointer}
 nav button span{display:block;font-size:19px;line-height:1.25}
@@ -100,47 +113,98 @@ nav button.on{color:var(--gold)}
   <div class="legend" id="legend">
     <div class="lg on" data-k="ob"><i style="background:#16c784"></i>Ордер-блоки</div>
     <div class="lg on" data-k="setup"><i style="background:#e3b54f"></i>Автосетап</div>
+    <div class="lg on" data-k="mark"><i style="background:#4c8dff"></i>Разметка</div>
     <div class="lg on" data-k="trend"><i style="background:#8b97a6"></i>Тренд</div>
     <div class="lg on" data-k="vol"><i style="background:#5b6675"></i>Объём</div>
   </div>
   <div class="card" id="setupCard"></div>
+  <div class="card cta" data-go="t-pro"><div><b>Поставь Marshall Signal на свой TradingView</b><span>Любая монета и таймфрейм, свои оповещения. 7 дней бесплатно</span></div><i>›</i></div>
+  <div class="card cta" data-go="t-risk" style="background:linear-gradient(180deg,var(--p2),var(--p1));border-color:var(--line)"><div><b>Посчитать объём позиции</b><span>Подставим вход и стоп из текущего сетапа</span></div><i>›</i></div>
   <p class="note">Marshall Signal: инструмент анализа, а не торговый совет. Решение о сделке принимаешь ты. Риск на сделку — не больше 1% депозита. Прошлые результаты не гарантируют будущих.</p>
 </section>
 
-<section class="tab" id="t-sess">
-  <div class="card"><p style="text-align:center">Твоё время</p><div class="clock" id="clock">--:--</div></div>
+<section class="tab" id="t-risk">
+  <div class="card"><h3>Сколько брать в сделку</h3>
+    <div class="f">
+      <label>Депозит, USDT<input id="rDep" inputmode="decimal" value="1000"></label>
+      <label>Риск на сделку, %<input id="rPct" inputmode="decimal" value="1"></label>
+      <label>Вход<input id="rIn" inputmode="decimal"></label>
+      <label>Стоп<input id="rSl" inputmode="decimal"></label>
+    </div>
+    <div class="lv" style="margin-top:12px;grid-template-columns:repeat(3,1fr)"><div><span>ОБЪЁМ, USDT</span><b id="oVol">-</b></div><div><span>СТОП</span><b id="oStop">-</b></div><div><span>ПОТЕРЯ ПО СТОПУ</span><b class="dn" id="oLoss">-</b></div></div>
+    <div class="status" id="oTxt"></div>
+    <button class="btn ghost" id="rFill">Взять из текущего сетапа</button>
+  </div>
+  <div class="card"><h3>Почему 1%</h3><p>Десять стопов подряд бывают у любой системы. При риске 1% на сделку это минус около 10% депозита, и с ним можно работать дальше. При риске 10% от депозита остаётся примерно треть.</p></div>
+  <p class="note">Комиссия биржи и проскальзывание в расчёт не входят.</p>
+</section>
+
+<section class="tab" id="t-base">
+  <div class="card"><h3>Как читать этот график</h3>
+    <details open><summary>Автосетап: вход, стоп, TP1, TP2</summary><p>Когда тренд меняется, на закрытии свечи появляется сетап. Красная зона: где идея сломается. Зелёная: куда цена может дойти. После TP1 стоп переносится на вход, остаток идёт к TP2 уже без риска по цене входа.</p></details>
+    <details><summary>Sweep: снятие ликвидности</summary><p>Тень вышла за прошлый максимум или минимум, а свеча закрылась обратно. Там стояли чужие стопы, их забрали. Часто после этого цена идёт в другую сторону, но ждать подтверждения всё равно нужно.</p></details>
+    <details><summary>BOS и CHoCH: что со структурой</summary><p>BOS: свеча закрылась за прошлым экстремумом по тренду, движение продолжается. CHoCH: закрылась против тренда, структура сменилась. На CHoCH стоит остановиться и пересмотреть свою идею.</p></details>
+    <details><summary>Ордер-блок и его объём</summary><p>Зона, от которой началось сильное движение. Число на блоке: объём и его доля среди блоков на экране. Пока свеча не закрылась за блоком, он живой. Цена часто возвращается к нему на проверку.</p></details>
+    <details><summary>PDH, PDL и Liquidity</summary><p>PDH и PDL: максимум и минимум прошлого дня. Liquidity: ближайшие нетронутые экстремумы. За ними копятся стопы, туда цена и тянется.</p></details>
+  </div>
+  <div class="card"><h3>С чего начать перед сделкой</h3>
+    <div class="step"><b>1</b><div>Посмотри 4ч<span>Куда идёт цена и какой блок ближе: над ней или под ней</span></div></div>
+    <div class="step"><b>2</b><div>Перейди на 1ч и 15м<span>Сетап должен смотреть туда же, куда 4ч</span></div></div>
+    <div class="step"><b>3</b><div>Посчитай объём<span>Вкладка «Риск», не больше 1% депозита</span></div></div>
+    <div class="step"><b>4</b><div>Поставь стоп сразу<span>До входа, а не когда цена уже рядом</span></div></div>
+  </div>
+  <div class="card"><h3>Торговые сессии<small id="clock">--:--</small></h3><p>По твоему времени, зимнее расписание.</p></div>
   <div id="sessions"></div>
-  <p class="note">Время сессий указано в твоём часовом поясе (форекс, зимнее расписание).</p>
+  <div class="card cta" data-ch="1"><div><b>Разборы монет в канале</b><span>Marshall Trade: идеи, вход, стоп и тейки</span></div><i>›</i></div>
 </section>
 
 <section class="tab" id="t-ind">
-  <div class="card"><span class="tag">НА ГРАФИКЕ</span><h3>Marshall Signal</h3><p>Ловит смену тренда и сразу ставит сетап: вход, стоп, TP1 и TP2. После TP1 стоп переносится на вход. На графике только один, последний сетап. Работает на всех таймфреймах.</p></div>
-  <div class="card"><span class="tag">ОБЪЁМ</span><h3>Объёмные ордер-блоки</h3><p>У каждого блока показан объём свечи и его доля среди активных блоков — видно, где заходил крупный игрок.</p></div>
-  <div class="card"><span class="tag">СКОРО</span><h3>Marshall Психологические уровни</h3><p>Круглые и психологические уровни, от которых чаще всего реагирует цена.</p></div>
-  <p class="note">Работает на любом графике: крипта, форекс, акции. Полная версия индикаторов — на TradingView для Marshall Pro.</p>
+  <div class="card"><span class="tag">БЕСПЛАТНО</span><h3>Добавь на свой TradingView</h3>
+    <div class="it"><div><b>Smart Money Liquidity Sweep + Order Blocks</b><span>Снятия, BOS, CHoCH, блоки с объёмом. Он же стоит на графике здесь</span></div><a href="https://ru.tradingview.com/script/ILJ1uvYC-smart-money-liquidity-sweep-order-blocks-marshall/" target="_blank">Открыть</a></div>
+    <div class="it"><div><b>Double Top &amp; Double Bottom + Volume</b><span>Двойные вершины и донья с объёмом</span></div><a href="https://www.tradingview.com/script/CWEaNQ1w-Double-Top-Double-Bottom-Volume-Marshall/" target="_blank">Открыть</a></div>
+    <div class="it"><div><b>Trading Sessions + Killzones</b><span>Азия, Лондон, Нью-Йорк на графике</span></div><a href="https://ru.tradingview.com/u/Marshall_Trade77/#published-scripts" target="_blank">В профиле</a></div>
+  </div>
+  <div class="card pro"><span class="tag">MARSHALL PRO</span><h3>Закрытые индикаторы</h3>
+    <div class="it"><div><b>Marshall Signal</b><span>Смена тренда и готовый сетап: вход, стоп, TP1, TP2. Есть в пробном доступе</span></div></div>
+    <div class="it"><div><b>Marshall Pro Order Block and Auto Setup</b><span>Объёмные блоки и сетап от них, силу блока выбираешь сам</span></div></div>
+    <div class="it"><div><b>Marshall Clean Volume Blocks Limit</b><span>Лимитные входы от объёмных блоков, стоп не шире 3%</span></div></div>
+    <div class="it"><div><b>Marshall Structure SMC Markup</b><span>Структура, ликвидность, блоки и тренд старшего таймфрейма</span></div></div>
+    <div class="it"><div><b>Marshall Volume Return</b><span>Свечи с аномальным объёмом и зона возврата</span></div></div>
+    <button class="btn" data-go="t-pro">Как получить</button>
+  </div>
 </section>
 
 <section class="tab" id="t-pro">
-  <div class="card pro">
-    <span class="tag">MARSHALL PRO</span>
-    <h3 style="font-size:19px">Полный доступ ко всем инструментам</h3>
-    <ul>
-      <li>Marshall Signal на TradingView</li>
-      <li>Объёмные ордер-блоки и психологические уровни</li>
-      <li>Сигналы в Telegram: пара, вход, стоп, тейки</li>
-      <li>Инструкции и поддержка</li>
-    </ul>
-    <button class="btn" id="trialBtn">Попробовать бесплатно</button>
-    <button class="btn ghost" id="contactBtn">Написать нам</button>
-    <button class="btn ghost" id="channelBtn">Канал Marshall Trade</button>
+  <div class="card pro"><span class="tag">7 ДНЕЙ БЕСПЛАТНО</span><h3 style="font-size:19px">Попробуй Marshall Signal на своём графике</h3>
+    <div class="step"><b>1</b><div>Нажми кнопку ниже<span>Откроется чат с ботом, там нажми «Старт»</span></div></div>
+    <div class="step"><b>2</b><div>Пришли ник TradingView<span>Бесплатного аккаунта TradingView достаточно</span></div></div>
+    <div class="step"><b>3</b><div>Мы откроем доступ вручную<span>Бот напишет, когда готово, и покажет, где найти индикатор</span></div></div>
+    <button class="btn" data-bot="trial">Попробовать 7 дней</button>
+    <p class="note" style="margin-bottom:0">Без карты и автосписания. Один раз на человека.</p>
   </div>
-  <p class="note">Индикаторы — это инструмент, решение о входе в сделку принимаешь ты. Прибыль не гарантируется. Риск на сделку — не больше 1–2% депозита.</p>
+  <div class="card"><span class="tag">MARSHALL PRO</span><h3>Когда пробный период закончится</h3>
+    <ul style="list-style:none" class="proul"><li>Все 5 закрытых индикаторов сразу</li><li>Любая монета и таймфрейм, свои оповещения TradingView</li><li>Новые версии без доплаты, пока активна подписка</li><li>Помощь с настройкой через бота</li></ul>
+    <div class="step"><b>1</b><div>Нажми «Оформить Pro»<span id="payHow">Бот пришлёт стоимость и ссылку на оплату</span></div></div>
+    <div class="step"><b>2</b><div>Оплати звёздами Telegram<span>Звёзды покупаются картой прямо в Telegram</span></div></div>
+    <div class="step"><b>3</b><div>Доступ откроется на твой ник<span>За 3 дня до конца срока бот напомнит о продлении</span></div></div>
+    <button class="btn" data-bot="pay">Оформить Pro</button>
+  </div>
+  <div class="card"><h3>Вопросы</h3>
+    <details><summary>Индикатор гарантирует прибыль?</summary><p>Нет. Стопы будут, у любого инструмента. Marshall показывает, где вход, где идея сломается и куда может дойти цена. Решение и риск за тобой.</p></details>
+    <details><summary>Нужен ли платный TradingView?</summary><p>Нет, индикаторы работают и на бесплатном. Платный тариф TradingView даёт больше оповещений и индикаторов на одном графике.</p></details>
+    <details><summary>Вы управляете деньгами?</summary><p>Нет. Мы не берём деньги в управление, не просим пароли и ключи от биржи. Если кто-то просит от нашего имени, это мошенник.</p></details>
+    <details><summary>Что будет, если не продлить?</summary><p>Доступ к закрытым индикаторам закроется. Это приложение, канал и бесплатные индикаторы останутся.</p></details>
+    <button class="btn ghost" data-bot="question">Задать свой вопрос</button>
+    <button class="btn ghost" data-ch="1">Канал Marshall Trade</button>
+  </div>
+  <p class="note">Индикаторы помогают в анализе, решение о сделке принимаешь ты. Прибыль не гарантируется.</p>
 </section>
 </main>
 
 <nav>
   <button class="on" data-t="t-chart"><span>📈</span>График</button>
-  <button data-t="t-sess"><span>🕒</span>Сессии</button>
+  <button data-t="t-risk"><span>🧮</span>Риск</button>
+  <button data-t="t-base"><span>📘</span>База</button>
   <button data-t="t-ind"><span>🧩</span>Индикаторы</button>
   <button data-t="t-pro"><span>⭐</span>Pro</button>
 </nav>
@@ -342,7 +406,23 @@ function computeSetup(B){
   }
   return {deal:deal, hi:hi, lo:lo, sides:sides, flips:flips, log:log};
 }
-if (typeof module !== "undefined") module.exports = {computeSMC:computeSMC, computeSetup:computeSetup, CFG:CFG};
+// Разметка: одна точка даёт два чтения. Тень за уровнем = Sweep, закрытие за уровнем = BOS или CHoCH
+function computeMarks(B){
+  var W = 8, lv = {}, ev = [], trend = 0;
+  for (var b = 2 * W; b < B.length; b++){
+    var c = b - W, x = B[b];
+    [1, -1].forEach(function(d){
+      var v = function(k){ return d === 1 ? B[k].h : -B[k].l; }, ok = true;
+      for (var k = 1; k <= W && ok; k++) if (!(v(c) > v(c - k)) || !(v(c) >= v(c + k))) ok = false;
+      if (ok) lv[d] = {p:d === 1 ? B[c].h : B[c].l, b:c, live:true, swept:false};
+      var s = lv[d]; if (!s || !s.live) return;
+      if (d * (x.c - s.p) > 0){ s.live = false; ev.push({k:trend === d ? "BOS" : "CHoCH", d:d, p:s.p, a:s.b, b:b}); trend = d; }
+      else if (!s.swept && v(b) > d * s.p){ s.swept = true; ev.push({k:"Sweep", d:d, p:s.p, a:s.b, b:b}); }
+    });
+  }
+  return {ev:ev, next:[1, -1].filter(function(d){ return lv[d] && lv[d].live && !lv[d].swept; }).map(function(d){ return {d:d, p:lv[d].p, b:lv[d].b}; }), trend:trend};
+}
+if (typeof module !== "undefined") module.exports = {computeSMC:computeSMC, computeSetup:computeSetup, computeMarks:computeMarks, CFG:CFG};
 
 </script>
 <script>
@@ -360,15 +440,17 @@ if (tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor("#07090d"); tg.setBackg
 var haptic = function(){ try{ tg && tg.HapticFeedback.selectionChanged(); }catch(e){} };
 var $ = function(id){ return document.getElementById(id); };
 
-document.querySelectorAll("nav button").forEach(function(b){ b.onclick = function(){
-  haptic();
-  document.querySelectorAll("nav button").forEach(function(x){ x.classList.toggle("on", x === b); });
-  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.id === b.dataset.t); });
-  if (b.dataset.t === "t-chart") setTimeout(resize, 30);
-};});
+function go(id){
+  haptic(); window.scrollTo(0, 0);
+  document.querySelectorAll("nav button").forEach(function(x){ x.classList.toggle("on", x.dataset.t === id); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.id === id); });
+  if (id === "t-chart") setTimeout(resize, 30);
+  if (id === "t-risk" && !$("rIn").value) fillRisk();
+}
+document.querySelectorAll("nav button").forEach(function(b){ b.onclick = function(){ go(b.dataset.t); }; });
 
-var pair = "BTCUSDT", tf = "15m", BARS = [], LIVE = null, R = null, S = null, DEC = 2, ws = null, pollT = null, loadId = 0;
-var show = {ob:true, setup:true, trend:true, vol:true};
+var pair = "BTCUSDT", tf = "15m", BARS = [], LIVE = null, R = null, S = null, M = null, DAY = null, DEC = 2, ws = null, pollT = null, loadId = 0;
+var show = {ob:true, setup:true, trend:true, mark:true, vol:true};
 
 function chips(el, items, cur, cls, onPick){
   el.innerHTML = "";
@@ -447,13 +529,14 @@ async function load(){
     candle.setData(view.map(toC)); volS.setData(view.map(toV));
     chart.timeScale().setVisibleLogicalRange({from:view.length - 110, to:view.length + 12});
     $("symTxt").textContent = pair.replace("USDT","/USDT") + " · Binance";
-    recompute(); ticker(); startLive();
+    recompute(); ticker(); startLive(); DAY = null;
+    getJSON("/api/v3/klines?symbol=" + pair + "&interval=1d&limit=2").then(function(a){ if (my === loadId && a.length > 1) DAY = {t:a[1][0] / 1000, h:+a[0][2], l:+a[0][3]}; }).catch(function(){});
     $("msg").style.display = "none";
   }catch(e){
     if (my === loadId) $("msg").textContent = "Не удалось загрузить данные. Проверь интернет и попробуй ещё раз.";
   }
 }
-function recompute(){ R = computeSMC(BARS); S = computeSetup(BARS); renderCards(); }
+function recompute(){ R = computeSMC(BARS); S = computeSetup(BARS); M = computeMarks(BARS); renderCards(); }
 function onBar(bar, closed){
   if (closed){
     var last = BARS[BARS.length-1];
@@ -546,6 +629,21 @@ function drawTrend(X, Y){
     octx.beginPath(); octx.moveTo(x, y0); octx.lineTo(x - 5, y0 + t * 9); octx.lineTo(x + 5, y0 + t * 9); octx.closePath(); octx.fill();
   });
 }
+function tagAt(txt, x, y, col, up){ octx.font = "700 10px -apple-system,Segoe UI,Roboto,sans-serif"; octx.fillStyle = col; octx.textBaseline = "middle"; octx.fillText(txt, x - octx.measureText(txt).width / 2, y + (up ? -8 : 8)); }
+function drawMarks(X, Y, nowX, paneW){
+  M.ev.forEach(function(e){
+    var x0 = X(e.a), x1 = X(e.b), y = Y(e.p); if (x0 === null || x1 === null || y === null || x1 < 0 || x0 > paneW) return;
+    var sw = e.k === "Sweep", col = (e.d === 1) !== sw ? COL.tp : COL.sl;
+    hline(x0, x1, y, col, sw ? [2, 3] : [], e.k === "CHoCH" ? 2 : 1);
+    if (sw){ var yy = Y(e.d === 1 ? BARS[e.b].h : BARS[e.b].l); if (yy !== null) tagAt("Sweep", x1, yy, col, e.d === 1); }
+    else tagAt(e.k, (x0 + x1) / 2, y, col, e.d === 1);
+  });
+  M.next.forEach(function(n){ var x0 = X(n.b), y = Y(n.p); if (x0 === null || y === null) return; var c = n.d === 1 ? COL.sl : COL.tp; hline(x0, nowX, y, c, [6, 4], 1); tagAt("Liquidity", nowX - 30, y, c, n.d === 1); });
+  if (DAY){
+    var i = BARS.length - 1; while (i > 0 && BARS[i - 1].t >= DAY.t) i--;
+    [["PDH", DAY.h], ["PDL", DAY.l]].forEach(function(q){ var x = X(i), y = Y(q[1]); if (x === null || y === null) return; hline(x, nowX, y, "#4c8dff", [], 1.5); tagAt(q[0], Math.max(x, 0) + 14, y, "#4c8dff", q[0] === "PDH"); });
+  }
+}
 function drawDeal(s, X, Y, x1, paneW){
   var x0 = X(s.born), ye = Y(s.entry), ys = Y(s.sl), y1 = Y(s.tp1), y2 = Y(s.tp2);
   if (x0 === null || x1 === null || ye === null || ys === null || y1 === null || y2 === null) return;
@@ -589,6 +687,7 @@ function draw(){
   }
 
   if (show.trend) drawTrend(X, Y);
+  if (show.mark && M) drawMarks(X, Y, nowX, paneW);
   if (show.setup && S.deal) drawDeal(S.deal, X, Y, nowX, paneW);
   octx.restore();
 }
@@ -628,12 +727,30 @@ function openBot(p){
   var u = "https://t.me/MarshallTradeBot?start=" + p;
   if (tg && tg.initData) tg.openTelegramLink(u); else window.open(u, "_blank");
 }
-$("contactBtn").onclick = function(){ haptic(); openBot("question"); };
-$("trialBtn").onclick = function(){
-  haptic();
-  openBot("trial");
-};
-$("channelBtn").onclick = function(){ haptic(); if (tg) tg.openTelegramLink(CHANNEL_URL); else window.open(CHANNEL_URL, "_blank"); };
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-go],[data-bot],[data-ch],a[href]"); if (!t) return;
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.dataset.bot){ haptic(); openBot(t.dataset.bot); }
+  else if (t.dataset.ch){ haptic(); if (tg && tg.initData) tg.openTelegramLink(CHANNEL_URL); else window.open(CHANNEL_URL, "_blank"); }
+  else if (tg && tg.initData){ e.preventDefault(); tg.openLink(t.href); }
+});
+
+// ---- калькулятор риска ----
+function num(id){ return parseFloat($(id).value.replace(/\s/g, "").replace(",", ".")); }
+function calcRisk(){
+  var d = num("rDep"), p = num("rPct"), i = num("rIn"), s = num("rSl"), ok = d > 0 && p > 0 && i > 0 && s > 0 && i !== s;
+  if (!ok){ $("oVol").textContent = $("oStop").textContent = $("oLoss").textContent = "-"; $("oTxt").textContent = "Заполни вход и стоп."; return; }
+  var st = Math.abs(i - s) / i, loss = d * p / 100, vol = loss / st, f = function(v){ return v.toLocaleString("ru-RU", {maximumFractionDigits:2}); };
+  $("oVol").textContent = f(vol); $("oStop").textContent = (st * 100).toFixed(2) + "%"; $("oLoss").textContent = "-" + f(loss);
+  $("oTxt").textContent = (s < i ? "Лонг. " : "Шорт. ") + (vol > d ? "Без плеча на такой объём не хватит: нужно плечо от x" + Math.ceil(vol / d) + "." : "Хватит без плеча.") + (p > 2 ? " Риск больше 2% на сделку: серия стопов быстро съест депозит." : "");
+}
+function fillRisk(){ if (S && S.deal){ $("rIn").value = S.deal.entry.toFixed(DEC); $("rSl").value = S.deal.sl.toFixed(DEC); } calcRisk(); }
+["rDep", "rPct", "rIn", "rSl"].forEach(function(k){ $(k).oninput = calcRisk; });
+$("rFill").onclick = function(){ haptic(); fillRisk(); };
+
+// вход сразу на нужный экран: ?tab=pro из кнопок бота или startapp=pro из ссылки
+var want = new URLSearchParams(location.search).get("tab") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
+if (want && $("t-" + want)) go("t-" + want);
 
 drawControls(); resize(); load(); requestAnimationFrame(draw);
 </script>
