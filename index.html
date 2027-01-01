@@ -16,6 +16,7 @@ header{display:flex;align-items:center;gap:11px;padding:14px 16px 10px}
 .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#f3cf74,var(--gold2));display:grid;place-items:center;font-weight:900;color:#141006;font-size:18px;box-shadow:0 6px 20px rgba(227,181,79,.25)}
 .brand b{display:block;font-size:17px;letter-spacing:.4px}
 .brand span{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+#lang{font:800 12px/1 inherit;font-family:inherit;color:var(--gold);background:var(--p1);border:1px solid rgba(227,181,79,.4);border-radius:999px;padding:9px 11px;min-width:42px;cursor:pointer}#lang:active{transform:scale(.95)}
 .live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);background:var(--p1);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(22,199,132,.6);animation:pulse 1.8s infinite}
@@ -137,6 +138,7 @@ nav button svg{display:block;margin:0 auto 3px;transition:transform .25s}nav but
   <div class="logo">M</div>
   <div class="brand"><b>Marshall Trade</b><span>Smart Money · Auto Setup</span></div>
   <div class="live"><i class="dot" id="dot"></i><span id="liveTxt">загрузка</span></div>
+  <button id="lang" aria-label="Language / Язык">EN</button>
 </header>
 
 <main>
@@ -253,6 +255,26 @@ nav button svg{display:block;margin:0 auto 3px;transition:transform .25s}nav but
   <button data-t="t-pro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.7-5 2.7 1.1-5.5L4 9.7 9.6 9z"/></svg>Pro</button>
 </nav>
 
+<script>
+// Язык: выбор человека, потом ссылка от бота, потом язык Telegram. Новый язык = ещё один словарь в TR
+var TR = {en:{"загрузка":"loading","План сделки.":"See the trade plan.","До того, как ты нажал кнопку.":"Before you hit the button.","Marshall Signal ловит смену тренда и сразу ставит вход, стоп и два тейка.":"Marshall Signal catches the trend change and draws the entry, stop and two targets right away.","Попробовать 7 дней бесплатно":"Try it free for 7 days","Настоящие свечи Binance. Здесь сетапы, которые дошли до TP2, доходят не все. Процент: ход цены без плеча":"Real Binance candles. These are setups that reached TP2, and not all of them do. The percentage is the price move without leverage","Рынок сегодня":"Market today","Считаем по свечам Binance…":"Reading Binance candles…","На что смотреть":"What to watch","Научись читать сетапы":"Learn to read setups","4 коротких сообщения в Telegram за 12 дней. Отключить можно в любой момент":"4 short Telegram messages over 12 days. Turn them off any time","Направление и сетапы считает Marshall Signal по закрытым свечам. Это анализ, а не торговый совет: решение о сделке принимаешь ты.":"Direction and setups come from Marshall Signal on closed candles. This is analysis, not trading advice: the decision is yours.","Загружаем график…":"Loading the chart…","Ордер-блоки":"Order blocks","Автосетап":"Auto setup","Разметка":"Markup","Тренд":"Trend","Объём":"Volume","Поставь Marshall Signal на свой TradingView":"Put Marshall Signal on your own TradingView","Любая монета и таймфрейм, свои оповещения. 7 дней бесплатно":"Any coin and timeframe, your own alerts. Free for 7 days","Посчитать объём позиции":"Count your position size","Подставим вход и стоп из текущего сетапа":"We take the entry and stop from the current setup","Marshall Signal: инструмент анализа, а не торговый совет. Решение о сделке принимаешь ты. Риск на сделку — не больше 1% депозита. Прошлые результаты не гарантируют будущих.":"Marshall Signal is an analysis tool, not trading advice. The decision is yours. Risk no more than 1% of your deposit per trade. Past results do not guarantee future ones.","Сколько брать в сделку":"How much to take","Депозит, USDT":"Deposit, USDT","Риск на сделку, %":"Risk per trade, %","Вход":"Entry","Стоп":"Stop","ОБЪЁМ, USDT":"SIZE, USDT","СТОП":"STOP","ПОТЕРЯ ПО СТОПУ":"LOSS AT STOP","Взять из текущего сетапа":"Take from the current setup","Почему 1%":"Why 1%","Десять стопов подряд бывают у любой системы. При риске 1% на сделку это минус около 10% депозита, и с ним можно работать дальше. При риске 10% от депозита остаётся примерно треть.":"Any system can hit ten stops in a row. At 1% risk per trade that costs about 10% of your deposit, and you can keep trading. At 10% risk you are left with roughly a third.","С чего начать перед сделкой":"Before every trade","Посмотри 4ч":"Look at 4h","Куда идёт цена и какой блок ближе: над ней или под ней":"Where price is heading and which block is closer, above or below","Перейди на 1ч и 15м":"Go down to 1h and 15m","Сетап должен смотреть туда же, куда 4ч":"The setup should point the same way as 4h","Посчитай объём":"Count your size","Вкладка «Риск», не больше 1% депозита":"The Risk tab, no more than 1% of your deposit","Поставь стоп сразу":"Set the stop right away","До входа, а не когда цена уже рядом":"Before you enter, not when price is already close","Комиссия биржи и проскальзывание в расчёт не входят.":"Exchange fees and slippage are not included.","Индикаторы":"Indicators","Каждый отвечает на свой вопрос. Нажми, чтобы посмотреть пример":"Each one answers its own question. Tap to see an example","7 дней бесплатно":"7 days free","Куда развернулся тренд и где вход, стоп, тейки?":"Where has the trend turned, and where are entry, stop and targets?","Какой объёмный блок сильный и есть ли от него сетап?":"Which volume block is strong, and is there a setup from it?","Где заранее поставить лимитку, чтобы стоп был до 3%?":"Where to place a limit order in advance with a stop under 3%?","Кто ведёт рынок, где ликвидность и слом структуры?":"Who leads the market, where are liquidity and the structure break?","Куда зашёл большой объём и куда цена может вернуться?":"Where did big volume come in, and where can price return?","БЕСПЛАТНО":"FREE","Добавь на свой TradingView":"Add to your TradingView","Снятия, BOS, CHoCH, блоки с объёмом. Он же стоит на графике здесь":"Sweeps, BOS, CHoCH, blocks with volume. The same markup is on the chart here","Открыть":"Open","Двойные вершины и донья с объёмом":"Double tops and bottoms with volume","Азия, Лондон, Нью-Йорк на графике":"Asia, London and New York on your chart","В профиле":"In profile","Слова на графике":"Words on the chart","Автосетап: вход, стоп, TP1, TP2":"Auto setup: entry, stop, TP1, TP2","Когда тренд меняется, на закрытии свечи появляется сетап. Красная зона: где идея сломается. Зелёная: куда цена может дойти. После TP1 стоп переносится на вход, остаток идёт к TP2 уже без риска по цене входа.":"When the trend changes, a setup appears at the candle close. Red zone: where the idea is broken. Green zone: where price may go. After TP1 the stop moves to entry, and the rest goes to TP2 with no risk from the entry price.","Sweep: снятие ликвидности":"Sweep: liquidity taken","Тень вышла за прошлый максимум или минимум, а свеча закрылась обратно. Там стояли чужие стопы, их забрали. Часто после этого цена идёт в другую сторону, но ждать подтверждения всё равно нужно.":"The wick went past the previous high or low, but the candle closed back. Other traders' stops were there, and they were taken. Price often goes the other way after that, but you still need confirmation.","BOS и CHoCH: что со структурой":"BOS and CHoCH: what the structure says","BOS: свеча закрылась за прошлым экстремумом по тренду, движение продолжается. CHoCH: закрылась против тренда, структура сменилась. На CHoCH стоит остановиться и пересмотреть свою идею.":"BOS: a candle closed beyond the last extreme with the trend, the move continues. CHoCH: it closed against the trend, the structure has changed. On a CHoCH, stop and review your idea.","Ордер-блок и его объём":"Order block and its volume","Зона, от которой началось сильное движение. Число на блоке: объём и его доля среди блоков на экране. Пока свеча не закрылась за блоком, он живой. Цена часто возвращается к нему на проверку.":"The zone where a strong move started. The number on the block is its volume and its share among the blocks on screen. The block is alive until a candle closes beyond it. Price often comes back to test it.","PDH, PDL и Liquidity":"PDH, PDL and Liquidity","PDH и PDL: максимум и минимум прошлого дня. Liquidity: ближайшие нетронутые экстремумы. За ними копятся стопы, туда цена и тянется.":"PDH and PDL: the previous day's high and low. Liquidity: the nearest untouched extremes. Stops build up behind them, and price is drawn there.","Выбери, с чего начать":"Choose where to start","Сначала проверь на своём графике, потом решай":"Check it on your own chart first, then decide","7 дней":"7 days","Marshall Signal на твоём TradingView":"Marshall Signal on your TradingView","Любая монета и любой таймфрейм":"Any coin and any timeframe","Вход, стоп и два тейка":"Entry, stop and two targets","Свои оповещения TradingView":"Your own TradingView alerts","Подсказки от бота, как им пользоваться":"Tips from the bot on how to use it","Попробовать 7 дней":"Try 7 days","Без карты и автосписания. Один раз на человека":"No card, no auto-charge. Once per person","Все 5 закрытых индикаторов":"All 5 closed indicators","/мес":"/mo","Полный набор: тренд, блоки, лимитки, структура, объём":"The full set: trend, blocks, limit orders, structure, volume","Новые версии без доплаты, пока активна подписка":"New versions at no extra cost while your plan is active","Поможем настроить под твою торговлю":"Help with setting it up for your trading","Посмотреть все пять":"See all five","Оформить Pro":"Get Pro","Год: $990, это $82.5 в месяц. Продление только вручную, бот напомнит за 3 дня":"Year: $990, that is $82.5 a month. You renew it yourself, the bot reminds you 3 days before","Бесплатно":"Free","То, что уже у тебя в руках":"What you already have","Живой график по 5 монетам":"Live chart for 5 coins","Экран «Сегодня», калькулятор риска, примеры":"Today screen, risk calculator, examples","3 открытых индикатора":"3 open indicators","Как подключиться":"How to get access","Нажми «Попробовать 7 дней»":"Tap \"Try 7 days\"","Откроется чат с ботом, там нажми «Старт»":"A chat with the bot opens, tap Start there","Пришли ник TradingView":"Send your TradingView username","Бесплатного аккаунта достаточно":"A free account is enough","Мы откроем доступ вручную":"We open access by hand","Бот напишет, когда готово, и покажет, где найти индикатор":"The bot tells you when it is ready and where to find the indicator","Вопросы":"Questions","Индикатор гарантирует прибыль?":"Does the indicator guarantee profit?","Нет. Стопы будут, у любого инструмента. Marshall показывает, где вход, где идея сломается и куда может дойти цена. Решение и риск за тобой.":"No. There will be stops, as with any tool. Marshall shows the entry, where the idea is broken and where price may go. The decision and the risk are yours.","Нужен ли платный TradingView?":"Do I need a paid TradingView plan?","Нет, индикаторы работают и на бесплатном. Платный тариф TradingView даёт больше оповещений и индикаторов на одном графике.":"No, the indicators work on the free one too. A paid TradingView plan gives you more alerts and more indicators per chart.","Вы управляете деньгами?":"Do you manage money?","Нет. Мы не берём деньги в управление, не просим пароли и ключи от биржи. Отвечает бот @MarshallTradeBot, а с какого аккаунта мы пишем лично, он назовёт при оформлении Pro. Остальные от имени Marshall: мошенники.":"No. We do not manage money and never ask for passwords or exchange keys. The bot @MarshallTradeBot answers you, and when you get Pro it names the account we write from personally. Anyone else writing as Marshall is a scammer.","Что будет, если не продлить?":"What if I do not renew?","Доступ к закрытым индикаторам закроется. Это приложение, канал и бесплатные индикаторы останутся.":"Access to the closed indicators ends. This app and the free indicators stay with you.","Задать свой вопрос":"Ask your question","Канал Marshall Trade":"Marshall Trade channel","Индикаторы помогают в анализе, решение о сделке принимаешь ты. Прибыль не гарантируется.":"The indicators help with analysis, the decision is yours. Profit is not guaranteed.","Сегодня":"Today","График":"Chart","Риск":"Risk","1м":"1m","5м":"5m","15м":"15m","1ч":"1h","4ч":"4h","Не удалось загрузить данные. Проверь интернет и попробуй ещё раз.":"Could not load the data. Check your connection and try again.","офлайн":"offline","% за 24ч":"% in 24h","Закрыт в БУ ":"Closed at BE ","БУ ":"BE ","<h3>Текущий сетап":"<h3>Current setup","<\/h3><div class=\"status\">Сетапа пока нет.<\/div>":"<\/h3><div class=\"status\">No setup yet.<\/div>","✓ TP2 взят, сетап отработан. Ждём следующий сигнал":"✓ TP2 taken, the setup is complete. Waiting for the next signal","✗ Сработал стоп. Ждём следующий сигнал":"✗ Stopped out. Waiting for the next signal","✓ TP1 взят, остаток закрыт в безубыток. Ждём следующий сигнал":"✓ TP1 taken, the rest closed at breakeven. Waiting for the next signal","✓ TP1 взят, стоп перенесён на вход. Ждём TP2":"✓ TP1 taken, stop moved to entry. Waiting for TP2","● В работе, ждём TP1":"● In progress, waiting for TP1","<h3>Текущий сетап <span class=\"badge ":"<h3>Current setup <span class=\"badge ","<div class=\"lv\"><div><span>ВХОД<\/span><b>":"<div class=\"lv\"><div><span>ENTRY<\/span><b>","<\/b><\/div><div><span>СТОП · ":"<\/b><\/div><div><span>STOP · "," · сигнал ":" · signal ","Сидней":"Sydney","Токио (Азия)":"Tokyo (Asia)","Лондон":"London","Нью-Йорк":"New York","Идёт ":"Open now: "," и ":" and ","Между сессиями":"Between sessions"," через ":" in "," мин":" min"," ч":" h","ближайшего максимума":"the nearest high","ближайшего минимума":"the nearest low","максимума прошлого дня":"the previous day's high","минимума прошлого дня":"the previous day's low","прошлого максимума на 4ч":"an earlier 4h high","прошлого минимума на 4ч":"an earlier 4h low","максимума трёх дней":"the three-day high","минимума трёх дней":"the three-day low","НЕТ СЕТАПА":"NO SETUP","Ждём смену тренда на 1ч":"Waiting for a trend change on 1h","TP2 взят":"TP2 taken","TP1 взят, остаток в ноль":"TP1 taken, the rest at breakeven","Прошлый закрыт по стопу":"The last one was stopped out",", ждём новый":", waiting for a new one","1ч. Цена у ":"1h. Price is at the ","входа":"entry","стопа":"stop",", ждём закрытия часа":", waiting for the hour to close","1ч. Цена дошла до ":"1h. Price reached ","1ч. ":"1h. ","TP1 взят, до TP2 ":"TP1 taken, to TP2 ","До TP1 ":"To TP1 ","<i class=\"up\" style=\"font-style:normal\">вверх<\/i>":"<i class=\"up\" style=\"font-style:normal\">up<\/i>","<i class=\"dn\" style=\"font-style:normal\">вниз<\/i>":"<i class=\"dn\" style=\"font-style:normal\">down<\/i>","нет данных":"no data"," в ":" is ","% от ":"% from ",", это ":", at ","Над ним":"Above it","Под ним":"Below it"," стоят чужие стопы. Закрытие часа ":" are other traders' stops. An hourly close ","выше":"above","ниже":"below"," подтвердит пробой, а быстрый возврат покажет, что это был сбор стопов.":" confirms the breakout, and a quick return shows it was a stop hunt.",": сетап на 1ч смотрит против 4ч. Это может оказаться откатом, поэтому первый тейк здесь важнее второго.":": the 1h setup goes against 4h. It may turn out to be a pullback, so the first target matters more than the second here.",": 1ч и 4ч смотрят в одну сторону, ":": 1h and 4h point the same way, ","вверх":"up","вниз":"down",". Ближайшее препятствие: ":". Nearest obstacle: "," между уровнями ":" is between ",". В середине лучше ждать, а не угадывать.":". In the middle it is better to wait than to guess.","1ч · ":"1h · ","ВХОД":"ENTRY","TP1 взят, стоп на входе":"TP1 taken, stop at entry","Сигнал. План на графике":"Signal. The plan is on the chart","Следим за трендом":"Watching the trend","<\/b><span class=\"mut\">4ч: ":"<\/b><span class=\"mut\">4h: ","<div class=\"lvl\"><div><span>снизу<\/span><b>":"<div class=\"lvl\"><div><span>below<\/span><b>","%\"><\/i><\/div><div><span>сверху<\/span><b>":"%\"><\/i><\/div><div><span>above<\/span><b>"," 1ч":" 1h","нет сетапа":"no setup","Обновлено в ":"Updated at ",", цены Binance":", Binance prices","Нет связи, показаны прошлые данные":"No connection, showing earlier data","Не удалось загрузить данные. Проверь интернет, попробуем ещё раз через минуту":"Could not load the data. Check your connection, we will try again in a minute","<div><b>Готово<\/b><span>Первое сообщение от бота придёт завтра<\/span><\/div>":"<div><b>Done<\/b><span>The first message from the bot comes tomorrow<\/span><\/div>","<\/svg><small>Схема для примера<\/small><\/div>":"<\/svg><small>Example diagram<\/small><\/div>","Показывает смену тренда и сразу рисует план: вход, стоп и два тейка.":"Shows the trend change and draws the plan right away: entry, stop and two targets.","Появилась стрелка":"An arrow appears","Свеча закрылась, тренд сменился. Вход по рынку":"The candle has closed and the trend has changed. Enter at market","Цена дошла до TP1":"Price reaches TP1","Закрой часть, стоп перенеси на вход":"Close a part and move the stop to entry","Остаток идёт к TP2":"The rest goes to TP2","Тренд сменился раньше: выходи":"If the trend changes earlier, get out","Входить в боковике. Когда рынок стоит, сигналы меняются один за другим и собирают стопы.":"Entering in a flat market. When price stands still, signals flip one after another and collect stops.","15м, 30м и 1ч. На 5м сигналов много, и комиссия съедает результат.":"15m, 30m and 1h. On 5m there are many signals, and fees eat the result.","Structure SMC покажет, куда идёт старший таймфрейм. Сигнал в ту же сторону спокойнее.":"Structure SMC shows where the higher timeframe is going. A signal in the same direction is calmer.","Находит блоки, от которых пошёл объём, и строит сетап, когда цена вернулась и отреагировала.":"Finds blocks where volume came in and builds a setup once price has returned and reacted.","блок, объём x1.4":"block, volume x1.4","Цена вернулась в блок":"Price returns to the block","Смотри на число: во сколько раз объём блока больше обычного":"Look at the number: how many times the block's volume is above normal","Свеча подтвердила реакцию":"A candle confirms the reaction","Закрытие за тремя прошлыми свечами. Только тогда появляется сетап":"It closes beyond the three previous candles. Only then does a setup appear","TP1 на 1.5R":"TP1 at 1.5R","Половина закрыта, стоп на входе, остаток идёт к 3R":"Half is closed, the stop is at entry, the rest goes to 3R","Входить просто от касания блока. Без подтверждения цена часто проходит его насквозь.":"Entering just because price touched the block. Without confirmation it often goes straight through.","Учитывает импульс старшего таймфрейма. Силу блока выбираешь сам, от x0.5 до x2.":"It takes the higher timeframe's momentum into account. You choose the block strength, from x0.5 to x2.","Volume Return: видно, какая свеча принесла объём в эту зону.":"Volume Return: you can see which candle brought the volume into this zone.","Показывает, куда заранее поставить лимитку от объёмного блока. Стоп не шире 3%.":"Shows where to place a limit order at a volume block in advance. The stop is never wider than 3%.","ЛИМИТ":"LIMIT","ТЕЙК":"TARGET","Появился пунктирный план":"A dashed plan appears","Рынок активен, BTC на той же стороне, стоп до 3%":"The market is active, BTC is on the same side, the stop is under 3%","Ставь лимитку на границу блока":"Place a limit order at the edge of the block","Сразу со стопом и тейком 3R. Считается только первое касание":"With the stop and a 3R target right away. Only the first touch counts","План исчез до входа":"The plan disappears before entry","Сними лимитку, условия изменились":"Cancel the order, conditions have changed","Догонять цену, если она улетела без касания. Нет касания, нет сделки.":"Chasing price when it left without a touch. No touch, no trade.","30м, потом 15м. В плюс закрывается примерно каждая третья сделка, поэтому серии стопов нормальны и риск держи маленьким.":"30m, then 15m. About one trade in three closes in profit, so losing streaks are normal and the risk should be small.","Marshall Signal: лимитка по направлению его тренда.":"Marshall Signal: a limit order in the direction of its trend.","Карта рынка: кто ведёт, где сломалась структура и где стоят чужие стопы. Это разметка, входов она не даёт.":"A map of the market: who leads, where the structure broke and where other traders' stops are. It is markup, it does not give entries.","PDL: минимум прошлого дня":"PDL: previous day's low","Посмотри на панель":"Look at the panel","Тренд на твоём таймфрейме и на старшем":"The trend on your timeframe and on the higher one","Найди ближайший сильный блок":"Find the nearest strong block","И проверь, есть ли перед ним ликвидность":"And check if there is liquidity in front of it","Дождись слома или снятия":"Wait for a break or a sweep","BOS продолжает движение, CHoCH меняет его, Sweep собирает стопы":"BOS continues the move, CHoCH changes it, Sweep collects stops","Принимать блок за сигнал. Блок показывает место, а вход ищут отдельно.":"Taking a block for a signal. A block shows the place, the entry is a separate job.","Любой. Удобно смотреть 4ч для направления и 15м для входа.":"Any. A handy pair is 4h for direction and 15m for entry.","С любым из остальных: сначала карта, потом вход.":"Any of the others: the map first, then the entry.","Находит свечу с аномальным объёмом и показывает, где ждать возврат цены.":"Finds a candle with abnormal volume and shows where to wait for price to return.","объём x3":"volume x3","ЦЕЛЬ":"TARGET","Появилась большая свеча":"A big candle appears","Объём от 2.5 средних, почти всё тело без теней":"Volume from 2.5 times the average, almost all body and no wicks","Жди возврат в зону":"Wait for a return to the zone","Уровень 0.62 тела свечи. Там стоит лимитка":"The 0.62 level of the candle's body. The limit order sits there","Стоп за началом свечи":"The stop goes behind the start of the candle","Если он шире 3%, индикатор вход не рисует":"If it is wider than 3%, the indicator draws no entry","Прыгать в саму большую свечу. Она уже прошла, стоп получается огромным.":"Jumping into the big candle itself. It is already done, and the stop gets huge.","4ч. На 15м и 1ч он на истории показал себя заметно хуже.":"4h. In historical tests it did noticeably worse on 15m and 1h.","Marshall Pro: блок и большой объём в одном месте сильнее, чем по отдельности.":"Marshall Pro: a block and big volume in one place are stronger than each on its own.","<\/p><div class=\"card\"><h3>Как читать<\/h3>":"<\/p><div class=\"card\"><h3>How to read it<\/h3>","<\/div><div class=\"card bad\"><h3>Частая ошибка<\/h3><p>":"<\/div><div class=\"card bad\"><h3>Common mistake<\/h3><p>","<\/p><\/div><div class=\"card\"><h3>Какой таймфрейм<\/h3><p>":"<\/p><\/div><div class=\"card\"><h3>Which timeframe<\/h3><p>","<\/p><\/div><div class=\"card\"><h3>С чем сочетать<\/h3><p>":"<\/p><\/div><div class=\"card\"><h3>What to combine it with<\/h3><p>","<div class=\"card cta\" data-go=\"t-chart\"><div><b>Посмотреть вживую<\/b><span>Он уже стоит на графике в этом приложении<\/span><\/div><i>›<\/i><\/div>":"<div class=\"card cta\" data-go=\"t-chart\"><div><b>See it live<\/b><span>It is already on the chart in this app<\/span><\/div><i>›<\/i><\/div>","<p class=\"note\">Прошлые результаты не гарантируют будущих. Стопы будут у любого инструмента.<\/p>":"<p class=\"note\">Past results do not guarantee future ones. Any tool will have stops.<\/p>","Сравнить доступ":"Compare plans","Заполни вход и стоп.":"Enter the entry and stop.","Лонг. ":"Long. ","Шорт. ":"Short. ","Без плеча на такой объём не хватит: нужно плечо от x":"Your deposit does not cover this size without leverage: you need at least x","Хватит без плеча.":"No leverage needed."," Риск больше 2% на сделку: серия стопов быстро съест депозит.":" Risk above 2% per trade: a losing streak will eat your deposit fast."}};
+var LANG = (function(){
+  var ok = function(l){ return l === "ru" || TR[l] ? l : ""; }, q = "", s = "", w = window.Telegram && window.Telegram.WebApp, u = w && w.initDataUnsafe && w.initDataUnsafe.user;
+  try{ q = ok(new URLSearchParams(location.search).get("lang")); s = ok(localStorage.getItem("mt_lang")); }catch(e){}
+  return q || s || (/^(ru|uk|be|kk)/i.test((u && u.language_code) || navigator.language || "") ? "ru" : "en");
+})();
+var LOC = LANG === "ru" ? "ru-RU" : "en-US";
+function trn(t){ return LANG === "ru" ? t : TR[LANG][t] || t; }
+document.documentElement.lang = LANG;
+document.getElementById("lang").textContent = LANG === "ru" ? "EN" : "RU";
+if (LANG !== "ru"){
+  var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), tn;
+  while ((tn = tw.nextNode())){ var tk = tn.nodeValue.replace(/\s+/g, " ").trim(); if (TR[LANG][tk] && !/^(SCRIPT|STYLE)$/.test(tn.parentNode.nodeName)) tn.nodeValue = tn.nodeValue.replace(/\S[\s\S]*\S|\S/, function(){ return TR[LANG][tk]; }); }
+  // канал на русском, поэтому иностранцев ведём в бота
+  document.querySelectorAll("[data-ch]").forEach(function(x){ x.style.display = "none"; });
+  document.querySelectorAll('a[href*="//ru.tradingview.com"]').forEach(function(x){ x.href = x.href.replace("//ru.", "//www."); });
+}
+</script>
 <script>
 // Объёмные ордер-блоки
 var CFG = {win:1000, mslen:5, oblast:5};
@@ -470,9 +492,10 @@ if (typeof module !== "undefined") module.exports = {computeSMC:computeSMC, comp
 
 </script>
 <script>
+var BOT_API = "https://marshall-bot.alex-li051064.workers.dev";
 var CHANNEL_URL = "https://t.me/MarshalTrade77";
 var PAIRS = ["BTCUSDT","ETHUSDT","SOLUSDT","ZECUSDT","BNBUSDT"];
-var TFS = [["1m","1м"],["5m","5м"],["15m","15м"],["1h","1ч"],["4h","4ч"]];
+var TFS = [["1m",trn("1м")],["5m",trn("5м")],["15m",trn("15м")],["1h",trn("1ч")],["4h",trn("4ч")]];
 var REST = ["https://data-api.binance.vision","https://api.binance.com"];
 var WSURL = "wss://data-stream.binance.vision/ws/";
 var TZ = -new Date().getTimezoneOffset() * 60;
@@ -483,6 +506,15 @@ var tg = window.Telegram && window.Telegram.WebApp;
 if (tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor("#07090d"); tg.setBackgroundColor("#07090d"); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }catch(e){} }
 var haptic = function(){ try{ tg && tg.HapticFeedback.selectionChanged(); }catch(e){} };
 var $ = function(id){ return document.getElementById(id); };
+$("lang").onclick = function(){
+  haptic(); var l = LANG === "ru" ? "en" : "ru", go2 = function(){ var u = new URL(location.href), on = document.querySelector(".tab.active").id.slice(2); u.searchParams.set("lang", l); if (on !== "page") u.searchParams.set("tab", on); else if (pageNow) u.searchParams.set("tab", pageNow); location.replace(u.href); };
+  try{ localStorage.setItem("mt_lang", l); }catch(e){}
+  // бот узнаёт о выборе и дальше пишет на том же языке
+  if (!(tg && tg.initData)) return go2();
+  var done = false, end = function(){ if (!done){ done = true; go2(); } }; setTimeout(end, 1200);
+  fetch(BOT_API + "/lang", {method:"POST", body:JSON.stringify({d:tg.initData, l:l})}).then(end, end);
+};
+var pageNow = "";
 
 function go(id){
   haptic(); window.scrollTo(0, 0);
@@ -523,7 +555,7 @@ var chart = LC.createChart($("chart"), {
   grid:{vertLines:{color:"rgba(255,255,255,0.035)"}, horzLines:{color:"rgba(255,255,255,0.035)"}},
   rightPriceScale:{borderVisible:false, scaleMargins:{top:0.08, bottom:0.12}},
   timeScale:{borderVisible:false, timeVisible:true, secondsVisible:false, rightOffset:14},
-  crosshair:{mode:0}, localization:{locale:"ru-RU"}, handleScale:{axisPressedMouseMove:true}
+  crosshair:{mode:0}, localization:{locale:LOC}, handleScale:{axisPressedMouseMove:true}
 });
 var candle = chart.addCandlestickSeries({upColor:"#16c784", downColor:"#ea3943", borderVisible:false, wickUpColor:"#16c784", wickDownColor:"#ea3943"});
 var volS = chart.addHistogramSeries({priceScaleId:"vol", priceFormat:{type:"volume"}, lastValueVisible:false, priceLineVisible:false});
@@ -540,7 +572,7 @@ window.addEventListener("resize", resize);
 
 function toC(b){ return {time:b.t + TZ, open:b.o, high:b.h, low:b.l, close:b.c}; }
 function toV(b){ return {time:b.t + TZ, value:b.v, color:b.c >= b.o ? "rgba(22,199,132,0.35)" : "rgba(234,57,67,0.35)"}; }
-function fmt(p){ return isFinite(p) ? p.toLocaleString("ru-RU", {minimumFractionDigits:DEC, maximumFractionDigits:DEC}) : "—"; }
+function fmt(p){ return isFinite(p) ? p.toLocaleString(LOC, {minimumFractionDigits:DEC, maximumFractionDigits:DEC}) : "—"; }
 function fmtV(v){ return v >= 1e9 ? (v/1e9).toFixed(2) + "B" : v >= 1e6 ? (v/1e6).toFixed(2) + "M" : v >= 1e3 ? (v/1e3).toFixed(1) + "K" : v.toFixed(1); }
 function fmtR(r){ return (r >= 0 ? "+" : "−") + Math.abs(r).toFixed(2) + "R"; }
 
@@ -558,7 +590,7 @@ function getJSON(path){
 function mapK(k){ return {t:k[0]/1000, o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5], ct:k[6]}; }
 async function load(){
   var my = ++loadId;
-  $("msg").style.display = "grid"; $("msg").textContent = "Загружаем график…";
+  $("msg").style.display = "grid"; $("msg").textContent = trn("Загружаем график…");
   stopLive();
   try{
     var q = "/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=1000";
@@ -580,7 +612,7 @@ async function load(){
     getJSON("/api/v3/klines?symbol=" + pair + "&interval=1d&limit=2").then(function(a){ if (my === loadId && a.length > 1) DAY = {t:a[1][0] / 1000, h:+a[0][2], l:+a[0][3]}; }).catch(function(){});
     $("msg").style.display = "none";
   }catch(e){
-    if (my === loadId) $("msg").textContent = "Не удалось загрузить данные. Проверь интернет и попробуй ещё раз.";
+    if (my === loadId) $("msg").textContent = trn("Не удалось загрузить данные. Проверь интернет и попробуй ещё раз.");
   }
 }
 function showLast(){ var n = BARS.length + (LIVE ? 1 : 0); chart.timeScale().setVisibleLogicalRange({from:n - 110, to:n + 12}); }
@@ -595,7 +627,7 @@ function onBar(bar, closed){
   $("pxTxt").textContent = fmt(bar.c);
 }
 function stopLive(){ if (ws){ ws.onclose = null; try{ ws.close(); }catch(e){} ws = null; } if (pollT){ clearInterval(pollT); pollT = null; } setLive(false); }
-function setLive(on){ $("dot").classList.toggle("on", on); $("liveTxt").textContent = on ? "live" : "офлайн"; }
+function setLive(on){ $("dot").classList.toggle("on", on); $("liveTxt").textContent = on ? "live" : trn("офлайн"); }
 function startLive(){
   var my = loadId;
   try{
@@ -626,7 +658,7 @@ function ticker(){
   getJSON("/api/v3/ticker/24hr?symbol=" + pair).then(function(t){
     var ch = +t.priceChangePercent;
     $("pxTxt").textContent = fmt(+t.lastPrice);
-    var el = $("chgTxt"); el.textContent = (ch >= 0 ? "+" : "") + ch.toFixed(2) + "% за 24ч";
+    var el = $("chgTxt"); el.textContent = (ch >= 0 ? "+" : "") + ch.toFixed(2) + trn("% за 24ч");
     el.className = "chg " + (ch >= 0 ? "up" : "dn");
   }).catch(function(){});
 }
@@ -702,7 +734,7 @@ function drawDeal(s, X, Y, x1, paneW){
   hline(x0, x1, y1, COL.tp, [4, 3], 1); hline(x0, x1, y2, COL.tp, [], 1);
   octx.globalAlpha = 1;
   var side = s.dir === 1 ? "LONG " : "SHORT ", x = x1 + 4;
-  pill(s.half ? (s.end === "BE" ? "Закрыт в БУ " : "БУ ") + fmt(s.entry) : side + fmt(s.entry), x, ye, s.half ? "#5b6675" : COL.entry, s.half ? "#fff" : "#141006", paneW);
+  pill(s.half ? (s.end === "BE" ? trn("Закрыт в БУ ") : trn("БУ ")) + fmt(s.entry) : side + fmt(s.entry), x, ye, s.half ? "#5b6675" : COL.entry, s.half ? "#fff" : "#141006", paneW);
   pill((s.end === "SL" ? "✗ SL " : "SL ") + fmt(s.sl) + " (" + (Math.abs(s.entry - s.sl) / s.entry * 100).toFixed(1) + "%)", x, ys, s.half ? "#5b6675" : COL.sl, "#fff", paneW);
   pill((s.half ? "✓ TP1 " : "TP1 ") + fmt(s.tp1), x, y1, COL.tp, "#fff", paneW);
   pill((s.end === "TP2" ? "✓ TP2 " : "TP2 ") + fmt(s.tp2), x, y2, COL.tp, "#fff", paneW);
@@ -743,20 +775,20 @@ function draw(){
 // ---- cards ----
 function renderCards(){
   var s = S.deal, tfName = TFS.filter(function(t){ return t[0] === tf; })[0][1], place = '<small>' + pair.replace("USDT","/USDT") + ' · ' + tfName + '</small>';
-  if (!s){ $("setupCard").innerHTML = '<h3>Текущий сетап' + place + '</h3><div class="status">Сетапа пока нет.</div>'; return; }
+  if (!s){ $("setupCard").innerHTML = trn('<h3>Текущий сетап') + place + trn('</h3><div class="status">Сетапа пока нет.</div>'); return; }
   var pc = function(p){ return (Math.abs(p - s.entry) / s.entry * 100).toFixed(2) + "%"; };
   var d = new Date((BARS[s.born].t + BARS[1].t - BARS[0].t) * 1000), pad2 = function(n){ return ("0" + n).slice(-2); };
   var when = pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-  var st = s.end === "TP2" ? "✓ TP2 взят, сетап отработан. Ждём следующий сигнал" : s.end === "SL" ? "✗ Сработал стоп. Ждём следующий сигнал" :
-    s.end === "BE" ? "✓ TP1 взят, остаток закрыт в безубыток. Ждём следующий сигнал" : s.half ? "✓ TP1 взят, стоп перенесён на вход. Ждём TP2" : "● В работе, ждём TP1";
-  $("setupCard").innerHTML = '<h3>Текущий сетап <span class="badge ' + (s.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span>' + place + '</h3>' +
-    '<div class="lv"><div><span>ВХОД</span><b>' + fmt(s.entry) + '</b></div><div><span>СТОП · ' + pc(s.sl) + '</span><b class="dn">' + fmt(s.sl) + '</b></div>' +
+  var st = s.end === "TP2" ? trn("✓ TP2 взят, сетап отработан. Ждём следующий сигнал") : s.end === "SL" ? trn("✗ Сработал стоп. Ждём следующий сигнал") :
+    s.end === "BE" ? trn("✓ TP1 взят, остаток закрыт в безубыток. Ждём следующий сигнал") : s.half ? trn("✓ TP1 взят, стоп перенесён на вход. Ждём TP2") : trn("● В работе, ждём TP1");
+  $("setupCard").innerHTML = trn('<h3>Текущий сетап <span class="badge ') + (s.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span>' + place + '</h3>' +
+    trn('<div class="lv"><div><span>ВХОД</span><b>') + fmt(s.entry) + trn('</b></div><div><span>СТОП · ') + pc(s.sl) + '</span><b class="dn">' + fmt(s.sl) + '</b></div>' +
     '<div><span>TP1 · ' + pc(s.tp1) + '</span><b class="up">' + fmt(s.tp1) + '</b></div><div><span>TP2 · ' + pc(s.tp2) + '</span><b class="up">' + fmt(s.tp2) + '</b></div></div>' +
-    '<div class="status">' + st + ' · сигнал ' + when + '</div>';
+    '<div class="status">' + st + trn(' · сигнал ') + when + '</div>';
 }
 
 // ---- sessions ----
-var SESSIONS = [["Сидней", 22, 7], ["Токио (Азия)", 0, 9], ["Лондон", 8, 17], ["Нью-Йорк", 13, 22]];
+var SESSIONS = [[trn("Сидней"), 22, 7], [trn("Токио (Азия)"), 0, 9], [trn("Лондон"), 8, 17], [trn("Нью-Йорк"), 13, 22]];
 var pad = function(n){ return String(n).padStart(2, "0"); };
 function localHM(u){ var d = new Date(); d.setUTCHours(u, 0, 0, 0); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 function isOpen(h, a, b){ return a < b ? (h >= a && h < b) : (h >= a || h < b); }
@@ -764,46 +796,46 @@ function drawSessions(){
   var n = new Date(), h = n.getUTCHours() + n.getUTCMinutes() / 60;
   var on = SESSIONS.filter(function(x){ return isOpen(h, x[1], x[2]); }).map(function(x){ return x[0]; });
   var nx = SESSIONS.map(function(x){ return [x[0], (x[1] - h + 24) % 24]; }).sort(function(p, q){ return p[1] - q[1]; })[0];
-  $("tdSes").textContent = on.length ? "Идёт " + on.join(" и ") : "Между сессиями";
-  $("tdNext").textContent = nx[0] + " через " + (nx[1] < 1 ? Math.max(1, Math.round(nx[1] * 60)) + " мин" : Math.round(nx[1]) + " ч");
+  $("tdSes").textContent = on.length ? trn("Идёт ") + on.join(trn(" и ")) : trn("Между сессиями");
+  $("tdNext").textContent = nx[0] + trn(" через ") + (nx[1] < 1 ? Math.max(1, Math.round(nx[1] * 60)) + trn(" мин") : Math.round(nx[1]) + trn(" ч"));
 }
 drawSessions(); setInterval(drawSessions, 30000);
 
 // ---- экран «Сегодня»: всё считается по закрытым свечам Binance ----
-function money(v){ var d = v >= 10000 ? 0 : v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : 5; return v.toLocaleString("ru-RU", {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function money(v){ var d = v >= 10000 ? 0 : v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : 5; return v.toLocaleString(LOC, {minimumFractionDigits:d, maximumFractionDigits:d}); }
 async function coinState(p){
   var q = "/api/v3/klines?symbol=" + p + "&interval=", closed = function(a){ a = a.map(mapK); if (a[a.length-1].ct > Date.now()) a.pop(); return a; };
   var r = await Promise.all([getJSON(q + "1h&limit=1000"), getJSON(q + "4h&limit=600"), getJSON(q + "1d&limit=2"), getJSON("/api/v3/ticker/24hr?symbol=" + p)]);
   var far = [], h1 = closed(r[0]), h4 = closed(r[1]), s4 = computeSetup(h4), px = +r[3].lastPrice;
-  var lv = computeMarks(h1).next.map(function(n){ return {p:n.p, n:n.d === 1 ? "ближайшего максимума" : "ближайшего минимума"}; });
-  lv.push({p:+r[2][0][2], n:"максимума прошлого дня"}, {p:+r[2][0][3], n:"минимума прошлого дня"});
+  var lv = computeMarks(h1).next.map(function(n){ return {p:n.p, n:n.d === 1 ? trn("ближайшего максимума") : trn("ближайшего минимума")}; });
+  lv.push({p:+r[2][0][2], n:trn("максимума прошлого дня")}, {p:+r[2][0][3], n:trn("минимума прошлого дня")});
   // запас на случай новых максимумов и минимумов: прошлые развороты на 4ч
   for (var i = 6; i < h4.length - 6; i++){
     var w = h4.slice(i - 6, i + 7), H = h4[i].h, L = h4[i].l;
-    if (w.every(function(x){ return x.h <= H; })) far.push({p:H, n:"прошлого максимума на 4ч"});
-    if (w.every(function(x){ return x.l >= L; })) far.push({p:L, n:"прошлого минимума на 4ч"});
+    if (w.every(function(x){ return x.h <= H; })) far.push({p:H, n:trn("прошлого максимума на 4ч")});
+    if (w.every(function(x){ return x.l >= L; })) far.push({p:L, n:trn("прошлого минимума на 4ч")});
   }
   var near = function(up, from){ return (from || lv).filter(function(l){ return up ? l.p > px : l.p < px; }).sort(function(a, b){ return Math.abs(a.p - px) - Math.abs(b.p - px); })[0]; };
-  var ext = function(up){ var b = h1.slice(-72), v = up ? Math.max.apply(0, b.map(function(x){ return x.h; })) : Math.min.apply(0, b.map(function(x){ return x.l; })); return (up ? v > px : v < px) ? {p:v, n:up ? "максимума трёх дней" : "минимума трёх дней"} : null; };
+  var ext = function(up){ var b = h1.slice(-72), v = up ? Math.max.apply(0, b.map(function(x){ return x.h; })) : Math.min.apply(0, b.map(function(x){ return x.l; })); return (up ? v > px : v < px) ? {p:v, n:up ? trn("максимума трёх дней") : trn("минимума трёх дней")} : null; };
   var d1 = computeSetup(h1);
   return {p:p, n:p.replace("USDT", ""), h1:h1, log:d1.log, px:px, ch:+r[3].priceChangePercent, t4:s4.sides[h4.length-1] || 0, deal:d1.deal, last:h1[h1.length-1], up:near(true) || ext(true) || near(true, far), dn:near(false) || ext(false) || near(false, far)};
 }
 function dealTxt(c){
-  var d = c.deal; if (!d) return ["none", "НЕТ СЕТАПА", "Ждём смену тренда на 1ч"];
-  if (!d.live) return ["none", "НЕТ СЕТАПА", (d.end === "TP2" ? "TP2 взят" : d.end === "BE" ? "TP1 взят, остаток в ноль" : "Прошлый закрыт по стопу") + ", ждём новый"];
+  var d = c.deal; if (!d) return ["none", trn("НЕТ СЕТАПА"), trn("Ждём смену тренда на 1ч")];
+  if (!d.live) return ["none", trn("НЕТ СЕТАПА"), (d.end === "TP2" ? trn("TP2 взят") : d.end === "BE" ? trn("TP1 взят, остаток в ноль") : trn("Прошлый закрыт по стопу")) + trn(", ждём новый")];
   var to = d.half ? d.tp2 : d.tp1, left = Math.max(0, d.dir * (to - c.px) / c.px * 100);
   var k = d.dir === 1 ? ["long", "LONG"] : ["short", "SHORT"];
-  if (d.dir * (c.px - d.stop) <= 0) return k.concat("1ч. Цена у " + (d.half ? "входа" : "стопа") + ", ждём закрытия часа");
-  if (left === 0) return k.concat("1ч. Цена дошла до " + (d.half ? "TP2" : "TP1"));
-  return [k[0], k[1], "1ч. " + (d.half ? "TP1 взят, до TP2 " : "До TP1 ") + left.toFixed(1) + "%"];
+  if (d.dir * (c.px - d.stop) <= 0) return k.concat(trn("1ч. Цена у ") + (d.half ? trn("входа") : trn("стопа")) + trn(", ждём закрытия часа"));
+  if (left === 0) return k.concat(trn("1ч. Цена дошла до ") + (d.half ? "TP2" : "TP1"));
+  return [k[0], k[1], trn("1ч. ") + (d.half ? trn("TP1 взят, до TP2 ") : trn("До TP1 ")) + left.toFixed(1) + "%"];
 }
-function dirTxt(v){ return v === 1 ? '<i class="up" style="font-style:normal">вверх</i>' : v === -1 ? '<i class="dn" style="font-style:normal">вниз</i>' : "нет данных"; }
+function dirTxt(v){ return v === 1 ? trn('<i class="up" style="font-style:normal">вверх</i>') : v === -1 ? trn('<i class="dn" style="font-style:normal">вниз</i>') : trn("нет данных"); }
 function lookTxt(c){
   var dUp = c.up ? (c.up.p - c.px) / c.px * 100 : 99, dDn = c.dn ? (c.px - c.dn.p) / c.px * 100 : 99, up = dUp < dDn, l = up ? c.up : c.dn, m = Math.min(dUp, dDn), d = c.deal;
-  if (l && m <= 0.8) return c.n + " в " + m.toFixed(1) + "% от " + l.n + ", это " + money(l.p) + ". " + (up ? "Над ним" : "Под ним") + " стоят чужие стопы. Закрытие часа " + (up ? "выше" : "ниже") + " подтвердит пробой, а быстрый возврат покажет, что это был сбор стопов.";
-  if (d && d.live && c.t4 && d.dir !== c.t4) return c.n + ": сетап на 1ч смотрит против 4ч. Это может оказаться откатом, поэтому первый тейк здесь важнее второго.";
-  if (d && d.live && d.dir === c.t4) return c.n + ": 1ч и 4ч смотрят в одну сторону, " + (d.dir === 1 ? "вверх" : "вниз") + ". Ближайшее препятствие: " + money(d.dir === 1 ? (c.up || d).p || d.tp1 : (c.dn || d).p || d.tp1) + ".";
-  return c.n + " между уровнями " + (c.dn ? money(c.dn.p) : "") + " и " + (c.up ? money(c.up.p) : "") + ". В середине лучше ждать, а не угадывать.";
+  if (l && m <= 0.8) return c.n + trn(" в ") + m.toFixed(1) + trn("% от ") + l.n + trn(", это ") + money(l.p) + ". " + (up ? trn("Над ним") : trn("Под ним")) + trn(" стоят чужие стопы. Закрытие часа ") + (up ? trn("выше") : trn("ниже")) + trn(" подтвердит пробой, а быстрый возврат покажет, что это был сбор стопов.");
+  if (d && d.live && c.t4 && d.dir !== c.t4) return c.n + trn(": сетап на 1ч смотрит против 4ч. Это может оказаться откатом, поэтому первый тейк здесь важнее второго.");
+  if (d && d.live && d.dir === c.t4) return c.n + trn(": 1ч и 4ч смотрят в одну сторону, ") + (d.dir === 1 ? trn("вверх") : trn("вниз")) + trn(". Ближайшее препятствие: ") + money(d.dir === 1 ? (c.up || d).p || d.tp1 : (c.dn || d).p || d.tp1) + ".";
+  return c.n + trn(" между уровнями ") + (c.dn ? money(c.dn.p) : "") + trn(" и ") + (c.up ? money(c.up.p) : "") + trn(". В середине лучше ждать, а не угадывать.");
 }
 // ---- живой повтор настоящих сетапов ----
 var DECK = [], dk = 0, dkT = 0, buzz = false;
@@ -819,7 +851,7 @@ function startDeck(got){
 function playCard(){
   var c = DECK[dk % DECK.length], d = c.d, el = $("play"), cv = $("pC"), x = cv.getContext("2d"), E = 24, N = c.b.length, when = new Date(c.b[E].t * 1000);
   $("pN").textContent = c.n + "/USDT"; $("pD").className = "badge " + (d.dir === 1 ? "long" : "short"); $("pD").textContent = d.dir === 1 ? "LONG" : "SHORT";
-  $("pW").textContent = "1ч · " + when.toLocaleDateString("ru-RU", {day:"numeric", month:"short"}); $("pD").style.visibility = "hidden";
+  $("pW").textContent = trn("1ч · ") + when.toLocaleDateString(LOC, {day:"numeric", month:"short"}); $("pD").style.visibility = "hidden";
   el.classList.remove("out"); el.classList.add("in");
   var lo = Math.min(d.sl, d.tp2), hi = Math.max(d.sl, d.tp2); c.b.forEach(function(k){ lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); });
   var t0 = performance.now() + 350, step = Math.max(70, Math.min(170, 5200 / N)), my = ++dkT, tp1 = -1, hold = false;
@@ -839,7 +871,7 @@ function playCard(){
       x.fillStyle = "rgba(234,57,67,.17)"; x.fillRect(x0, Math.min(Y(d.entry), Y(d.sl)), w, Math.abs(Y(d.entry) - Y(d.sl)));
       var gr = x.createLinearGradient(0, Y(d.entry), 0, Y(d.tp2)); gr.addColorStop(0, "rgba(22,199,132,.07)"); gr.addColorStop(1, "rgba(22,199,132,.30)"); x.fillStyle = gr;
       x.fillRect(x0, Math.min(Y(d.entry), Y(d.tp2)), w, Math.abs(Y(d.entry) - Y(d.tp2)));
-      [[d.sl, "#ea3943", "SL", "#fff"], [d.entry, "#e3b54f", "ВХОД", "#141006"], [d.tp1, "#16c784", full > tp1 && tp1 > 0 ? "✓ TP1" : "TP1", "#04150e"], [d.tp2, "#16c784", full > N - 3 ? "✓ TP2" : "TP2", "#04150e"]].forEach(function(l, n){
+      [[d.sl, "#ea3943", "SL", "#fff"], [d.entry, "#e3b54f", trn("ВХОД"), "#141006"], [d.tp1, "#16c784", full > tp1 && tp1 > 0 ? "✓ TP1" : "TP1", "#04150e"], [d.tp2, "#16c784", full > N - 3 ? "✓ TP2" : "TP2", "#04150e"]].forEach(function(l, n){
         var b = ease((q - E - 1.5 - n * 1.1) / 3); if (b <= 0) return; var y = Y(l[0]);
         x.globalAlpha = b; x.strokeStyle = l[1]; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + (pw - x0) * b, y); x.stroke(); x.setLineDash([]);
         var bx = W - 58 + (1 - b) * 40; x.fillStyle = l[1]; x.beginPath(); x.moveTo(bx + 5, y - 9); x.arcTo(bx + 54, y - 9, bx + 54, y + 9, 5); x.arcTo(bx + 54, y + 9, bx, y + 9, 5); x.arcTo(bx, y + 9, bx, y - 9, 5); x.arcTo(bx, y - 9, bx + 54, y - 9, 5); x.fill();
@@ -853,7 +885,7 @@ function playCard(){
     }
     var on = full > E; $("pD").style.visibility = on ? "visible" : "hidden";
     var e2 = full >= N - 2, px = c.b[Math.min(N - 1, full)].c, mv = on ? d.dir * ((e2 ? d.tp2 : px) - d.entry) / d.entry * 100 : 0;
-    $("pS").textContent = e2 ? "TP2 взят" : tp1 > 0 && full > tp1 ? "TP1 взят, стоп на входе" : on ? "Сигнал. План на графике" : "Следим за трендом";
+    $("pS").textContent = e2 ? trn("TP2 взят") : tp1 > 0 && full > tp1 ? trn("TP1 взят, стоп на входе") : on ? trn("Сигнал. План на графике") : trn("Следим за трендом");
     $("pS").style.color = e2 || (tp1 > 0 && full > tp1) ? "#16c784" : on ? "#e3b54f" : "";
     $("pR").textContent = on ? (mv >= 0 ? "+" : "") + mv.toFixed(1) + "%" : ""; $("pR").style.color = mv >= 0 ? "#16c784" : "#ea3943";
     if (e2 && !buzz){ buzz = true; try{ tg && tg.HapticFeedback.notificationOccurred("success"); }catch(e){} }
@@ -870,17 +902,17 @@ async function loadToday(){
     var main = got.filter(function(c){ return c.n === "BTC" || c.n === "ETH"; }), rest = got.filter(function(c){ return main.indexOf(c) < 0; });
     $("tdMain").innerHTML = main.map(function(c){
       var t = dealTxt(c), lo = c.dn ? c.dn.p : c.px, hi = c.up ? c.up.p : c.px, w = hi > lo ? Math.min(97, Math.max(3, (c.px - lo) / (hi - lo) * 100)) : 50;
-      return '<div class="card coin" data-pair="' + c.p + '"><div class="ch"><div><b class="cn">' + c.n + '</b><span class="mut">4ч: ' + dirTxt(c.t4) + '</span></div><div style="text-align:right"><b class="cp">' + money(c.px) + '</b><span class="' + (c.ch >= 0 ? "up" : "dn") + '">' + (c.ch >= 0 ? "+" : "") + c.ch.toFixed(2) + '%</span></div></div>' +
-        '<div class="lvl"><div><span>снизу</span><b>' + (c.dn ? money(lo) : "-") + '</b></div><div class="bar"><i style="left:' + w + '%"></i></div><div><span>сверху</span><b>' + (c.up ? money(hi) : "-") + '</b></div></div>' +
+      return '<div class="card coin" data-pair="' + c.p + '"><div class="ch"><div><b class="cn">' + c.n + trn('</b><span class="mut">4ч: ') + dirTxt(c.t4) + '</span></div><div style="text-align:right"><b class="cp">' + money(c.px) + '</b><span class="' + (c.ch >= 0 ? "up" : "dn") + '">' + (c.ch >= 0 ? "+" : "") + c.ch.toFixed(2) + '%</span></div></div>' +
+        trn('<div class="lvl"><div><span>снизу</span><b>') + (c.dn ? money(lo) : "-") + '</b></div><div class="bar"><i style="left:' + w + trn('%"></i></div><div><span>сверху</span><b>') + (c.up ? money(hi) : "-") + '</b></div></div>' +
         '<div class="su"><span class="badge ' + t[0] + '">' + t[1] + '</span><span>' + t[2] + '</span><i>›</i></div></div>';
     }).join("");
     if (!tdAt) $("tdMain").classList.add("in"); else $("tdMain").classList.remove("in");
     if (!tdAt) startDeck(got);
-    $("tdMini").innerHTML = rest.map(function(c){ var d = c.deal && c.deal.live ? (c.deal.dir === 1 ? "LONG" : "SHORT") + " 1ч" : "нет сетапа"; return '<div data-pair="' + c.p + '"><b>' + c.n + '</b><span>' + dirTxt(c.t4) + '</span><em>' + d + '</em></div>'; }).join("");
+    $("tdMini").innerHTML = rest.map(function(c){ var d = c.deal && c.deal.live ? (c.deal.dir === 1 ? "LONG" : "SHORT") + trn(" 1ч") : trn("нет сетапа"); return '<div data-pair="' + c.p + '"><b>' + c.n + '</b><span>' + dirTxt(c.t4) + '</span><em>' + d + '</em></div>'; }).join("");
     if (main[0]){ $("tdTxt").textContent = lookTxt(main[0]); $("tdLook").style.display = ""; }
-    var n = new Date(); $("tdUpd").textContent = "Обновлено в " + pad(n.getHours()) + ":" + pad(n.getMinutes()) + ", цены Binance";
+    var n = new Date(); $("tdUpd").textContent = trn("Обновлено в ") + pad(n.getHours()) + ":" + pad(n.getMinutes()) + trn(", цены Binance");
     tdAt = Date.now(); if (!loadId) setLive(true);
-  }catch(e){ $("tdUpd").textContent = tdAt ? "Нет связи, показаны прошлые данные" : "Не удалось загрузить данные. Проверь интернет, попробуем ещё раз через минуту"; }
+  }catch(e){ $("tdUpd").textContent = tdAt ? trn("Нет связи, показаны прошлые данные") : trn("Не удалось загрузить данные. Проверь интернет, попробуем ещё раз через минуту"); }
   tdBusy = false;
 }
 setInterval(function(){ if ($("t-today").classList.contains("active") && !document.hidden) loadToday(); }, 60000);
@@ -893,7 +925,7 @@ try{ var vd = new Date().toDateString(), vn = +(localStorage.getItem("mt_days") 
   try{ done = localStorage.getItem("mt_sub") === "1"; }catch(e){}
   if (!u || !tg.requestWriteAccess || !tg.isVersionAtLeast || !tg.isVersionAtLeast("6.9") || u.allows_write_to_pm || done) return;
   $("tdSub").style.display = "";
-  $("tdSub").onclick = function(){ haptic(); tg.requestWriteAccess(function(ok){ if (!ok) return; try{ localStorage.setItem("mt_sub", "1"); }catch(e){} $("tdSub").innerHTML = "<div><b>Готово</b><span>Первое сообщение от бота придёт завтра</span></div>"; $("tdSub").onclick = null; }); };
+  $("tdSub").onclick = function(){ haptic(); tg.requestWriteAccess(function(ok){ if (!ok) return; try{ localStorage.setItem("mt_sub", "1"); }catch(e){} $("tdSub").innerHTML = trn("<div><b>Готово</b><span>Первое сообщение от бота придёт завтра</span></div>"); $("tdSub").onclick = null; }); };
 })();
 
 // ---- страницы индикаторов ----
@@ -911,42 +943,42 @@ function scheme(pts, lo, hi, draw){
     o += '<g class="k" style="animation-delay:' + (i * 35) + 'ms"><path d="M' + X(i) + ' ' + Y(Math.max(a, b) + w) + 'V' + Y(Math.min(a, b) - w) + '" stroke="' + k + '"/><rect x="' + (X(i) - cw * .33).toFixed(1) + '" y="' + Y(Math.max(a, b)) + '" width="' + (cw * .66).toFixed(1) + '" height="' + Math.max(1.5, Math.abs(Y(a) - Y(b))).toFixed(1) + '" fill="' + k + '"/></g>';
   }
   o += '<g class="lvs">'; draw(f, false); o += '</g>';
-  return '<div class="cb"><svg viewBox="0 0 ' + W + ' ' + H + '" font-family="-apple-system,Segoe UI,Roboto,sans-serif">' + o + '</svg><small>Схема для примера</small></div>';
+  return '<div class="cb"><svg viewBox="0 0 ' + W + ' ' + H + '" font-family="-apple-system,Segoe UI,Roboto,sans-serif">' + o + trn('</svg><small>Схема для примера</small></div>');
 }
 var GR = "rgba(22,199,132,.18)", RD = "rgba(234,57,67,.18)";
 var PAGES = {
-  signal:{t:"Marshall Signal", trial:true, lead:"Показывает смену тренда и сразу рисует план: вход, стоп и два тейка.",
-    pic:function(){ return scheme([10,11,12.5,13,14.2,13.8,15,16.2,16,17,17.4,17,17.6,17.1,16.2,15.4,14.9,15.2,14.2,13.5,13.8,12.6,11.9,12.2,11,10.2,9.6], 7.5, 20, function(f, u){ if (u){ f.box(15, 26, 15.4, 18.4, RD); f.box(15, 26, 15.4, 9, GR); } else { f.line(15, 18.4, "#ea3943", "SL"); f.line(15, 15.4, "#e3b54f", "ВХОД", "#141006"); f.line(15, 12.2, "#16c784", "TP1"); f.line(15, 9, "#16c784", "TP2"); } }); },
-    how:[["Появилась стрелка", "Свеча закрылась, тренд сменился. Вход по рынку"], ["Цена дошла до TP1", "Закрой часть, стоп перенеси на вход"], ["Остаток идёт к TP2", "Тренд сменился раньше: выходи"]],
-    bad:"Входить в боковике. Когда рынок стоит, сигналы меняются один за другим и собирают стопы.", tf:"15м, 30м и 1ч. На 5м сигналов много, и комиссия съедает результат.", mix:"Structure SMC покажет, куда идёт старший таймфрейм. Сигнал в ту же сторону спокойнее."},
-  blocks:{t:"Marshall Pro", lead:"Находит блоки, от которых пошёл объём, и строит сетап, когда цена вернулась и отреагировала.",
-    pic:function(){ return scheme([13,12.4,12.8,11.6,10.8,11,12.4,13.8,15,16,15.6,16.6,16.2,15,14,12.8,11.9,11.4,12,13,13.4,14.4,15.2,15,16.2,17,17.6], 8, 19, function(f, u){ if (u){ f.box(4, 26, 10.2, 11.7, GR); f.box(19, 26, 13, 9.8, RD); f.box(19, 26, 13, 18, GR); } else { f.text(5, 8.6, "блок, объём x1.4", "#16c784"); f.line(19, 9.8, "#ea3943", "SL"); f.line(19, 13, "#e3b54f", "ВХОД", "#141006"); f.line(19, 15.4, "#16c784", "TP1"); f.line(19, 18, "#16c784", "TP2"); } }); },
-    how:[["Цена вернулась в блок", "Смотри на число: во сколько раз объём блока больше обычного"], ["Свеча подтвердила реакцию", "Закрытие за тремя прошлыми свечами. Только тогда появляется сетап"], ["TP1 на 1.5R", "Половина закрыта, стоп на входе, остаток идёт к 3R"]],
-    bad:"Входить просто от касания блока. Без подтверждения цена часто проходит его насквозь.", tf:"Учитывает импульс старшего таймфрейма. Силу блока выбираешь сам, от x0.5 до x2.", mix:"Volume Return: видно, какая свеча принесла объём в эту зону."},
-  limit:{t:"Clean Limit", lead:"Показывает, куда заранее поставить лимитку от объёмного блока. Стоп не шире 3%.",
-    pic:function(){ return scheme([11,10.6,10.9,10.2,10.5,12,13.4,14.6,15.4,15.1,16,15.6,14.8,14.2,13.2,12.4,11.5,11.9,12.8,13.9,14.5,15.6,16.2,17,17.6,18.2,18.8], 8, 20.5, function(f, u){ if (u){ f.box(3, 26, 9.9, 11.2, GR); } else { f.line(9, 11.2, "#e3b54f", "ЛИМИТ", "#141006"); f.line(9, 9.2, "#ea3943", "SL"); f.line(9, 18.4, "#16c784", "ТЕЙК"); } }); },
-    how:[["Появился пунктирный план", "Рынок активен, BTC на той же стороне, стоп до 3%"], ["Ставь лимитку на границу блока", "Сразу со стопом и тейком 3R. Считается только первое касание"], ["План исчез до входа", "Сними лимитку, условия изменились"]],
-    bad:"Догонять цену, если она улетела без касания. Нет касания, нет сделки.", tf:"30м, потом 15м. В плюс закрывается примерно каждая третья сделка, поэтому серии стопов нормальны и риск держи маленьким.", mix:"Marshall Signal: лимитка по направлению его тренда."},
-  structure:{t:"Structure SMC", lead:"Карта рынка: кто ведёт, где сломалась структура и где стоят чужие стопы. Это разметка, входов она не даёт.",
-    pic:function(){ return scheme([10,11.4,12.6,13.4,12.4,11.6,12.8,14.2,15.6,16.4,15.2,14.2,15.4,16.2,17.3,16.1,14.8,13.4,12.6,13.3,14,13.6,12.2,11.2,10.4,10.9,10], 7.5, 19.5, function(f, u){ if (u){ f.box(13, 26, 16.2, 17.6, RD); } else { f.seg(3, 7, 13.8, "#16c784", "BOS"); f.seg(9, 14, 16.9, "#ea3943", "Sweep"); f.seg(11, 17, 13.8, "#ea3943", "CHoCH", true); f.seg(0, 25, 9.1, "#4c8dff", "PDL: минимум прошлого дня", true); } }); },
-    how:[["Посмотри на панель", "Тренд на твоём таймфрейме и на старшем"], ["Найди ближайший сильный блок", "И проверь, есть ли перед ним ликвидность"], ["Дождись слома или снятия", "BOS продолжает движение, CHoCH меняет его, Sweep собирает стопы"]],
-    bad:"Принимать блок за сигнал. Блок показывает место, а вход ищут отдельно.", tf:"Любой. Удобно смотреть 4ч для направления и 15м для входа.", mix:"С любым из остальных: сначала карта, потом вход."},
-  volume:{t:"Volume Return", lead:"Находит свечу с аномальным объёмом и показывает, где ждать возврат цены.",
-    pic:function(){ return scheme([11,11.4,11.1,11.6,11.3,11.7,11.4,15.4,16.2,15.8,16.6,16,15.2,14.4,13.6,12.9,13.4,14.3,15,15.8,16.4,17.2,17,17.8,18.2,18.6,18.9], 8.5, 20, function(f, u){ if (u){ f.box(7, 26, 12.24, 12.92, "rgba(227,181,79,.28)"); } else { f.text(3, 16.4, "объём x3", "#e3b54f"); f.line(9, 12.92, "#e3b54f", "ЛИМИТ", "#141006"); f.line(9, 10.6, "#ea3943", "SL"); f.line(9, 17.9, "#16c784", "ЦЕЛЬ"); } }); },
-    how:[["Появилась большая свеча", "Объём от 2.5 средних, почти всё тело без теней"], ["Жди возврат в зону", "Уровень 0.62 тела свечи. Там стоит лимитка"], ["Стоп за началом свечи", "Если он шире 3%, индикатор вход не рисует"]],
-    bad:"Прыгать в саму большую свечу. Она уже прошла, стоп получается огромным.", tf:"4ч. На 15м и 1ч он на истории показал себя заметно хуже.", mix:"Marshall Pro: блок и большой объём в одном месте сильнее, чем по отдельности."}
+  signal:{t:"Marshall Signal", trial:true, lead:trn("Показывает смену тренда и сразу рисует план: вход, стоп и два тейка."),
+    pic:function(){ return scheme([10,11,12.5,13,14.2,13.8,15,16.2,16,17,17.4,17,17.6,17.1,16.2,15.4,14.9,15.2,14.2,13.5,13.8,12.6,11.9,12.2,11,10.2,9.6], 7.5, 20, function(f, u){ if (u){ f.box(15, 26, 15.4, 18.4, RD); f.box(15, 26, 15.4, 9, GR); } else { f.line(15, 18.4, "#ea3943", "SL"); f.line(15, 15.4, "#e3b54f", trn("ВХОД"), "#141006"); f.line(15, 12.2, "#16c784", "TP1"); f.line(15, 9, "#16c784", "TP2"); } }); },
+    how:[[trn("Появилась стрелка"), trn("Свеча закрылась, тренд сменился. Вход по рынку")], [trn("Цена дошла до TP1"), trn("Закрой часть, стоп перенеси на вход")], [trn("Остаток идёт к TP2"), trn("Тренд сменился раньше: выходи")]],
+    bad:trn("Входить в боковике. Когда рынок стоит, сигналы меняются один за другим и собирают стопы."), tf:trn("15м, 30м и 1ч. На 5м сигналов много, и комиссия съедает результат."), mix:trn("Structure SMC покажет, куда идёт старший таймфрейм. Сигнал в ту же сторону спокойнее.")},
+  blocks:{t:"Marshall Pro", lead:trn("Находит блоки, от которых пошёл объём, и строит сетап, когда цена вернулась и отреагировала."),
+    pic:function(){ return scheme([13,12.4,12.8,11.6,10.8,11,12.4,13.8,15,16,15.6,16.6,16.2,15,14,12.8,11.9,11.4,12,13,13.4,14.4,15.2,15,16.2,17,17.6], 8, 19, function(f, u){ if (u){ f.box(4, 26, 10.2, 11.7, GR); f.box(19, 26, 13, 9.8, RD); f.box(19, 26, 13, 18, GR); } else { f.text(5, 8.6, trn("блок, объём x1.4"), "#16c784"); f.line(19, 9.8, "#ea3943", "SL"); f.line(19, 13, "#e3b54f", trn("ВХОД"), "#141006"); f.line(19, 15.4, "#16c784", "TP1"); f.line(19, 18, "#16c784", "TP2"); } }); },
+    how:[[trn("Цена вернулась в блок"), trn("Смотри на число: во сколько раз объём блока больше обычного")], [trn("Свеча подтвердила реакцию"), trn("Закрытие за тремя прошлыми свечами. Только тогда появляется сетап")], [trn("TP1 на 1.5R"), trn("Половина закрыта, стоп на входе, остаток идёт к 3R")]],
+    bad:trn("Входить просто от касания блока. Без подтверждения цена часто проходит его насквозь."), tf:trn("Учитывает импульс старшего таймфрейма. Силу блока выбираешь сам, от x0.5 до x2."), mix:trn("Volume Return: видно, какая свеча принесла объём в эту зону.")},
+  limit:{t:"Clean Limit", lead:trn("Показывает, куда заранее поставить лимитку от объёмного блока. Стоп не шире 3%."),
+    pic:function(){ return scheme([11,10.6,10.9,10.2,10.5,12,13.4,14.6,15.4,15.1,16,15.6,14.8,14.2,13.2,12.4,11.5,11.9,12.8,13.9,14.5,15.6,16.2,17,17.6,18.2,18.8], 8, 20.5, function(f, u){ if (u){ f.box(3, 26, 9.9, 11.2, GR); } else { f.line(9, 11.2, "#e3b54f", trn("ЛИМИТ"), "#141006"); f.line(9, 9.2, "#ea3943", "SL"); f.line(9, 18.4, "#16c784", trn("ТЕЙК")); } }); },
+    how:[[trn("Появился пунктирный план"), trn("Рынок активен, BTC на той же стороне, стоп до 3%")], [trn("Ставь лимитку на границу блока"), trn("Сразу со стопом и тейком 3R. Считается только первое касание")], [trn("План исчез до входа"), trn("Сними лимитку, условия изменились")]],
+    bad:trn("Догонять цену, если она улетела без касания. Нет касания, нет сделки."), tf:trn("30м, потом 15м. В плюс закрывается примерно каждая третья сделка, поэтому серии стопов нормальны и риск держи маленьким."), mix:trn("Marshall Signal: лимитка по направлению его тренда.")},
+  structure:{t:"Structure SMC", lead:trn("Карта рынка: кто ведёт, где сломалась структура и где стоят чужие стопы. Это разметка, входов она не даёт."),
+    pic:function(){ return scheme([10,11.4,12.6,13.4,12.4,11.6,12.8,14.2,15.6,16.4,15.2,14.2,15.4,16.2,17.3,16.1,14.8,13.4,12.6,13.3,14,13.6,12.2,11.2,10.4,10.9,10], 7.5, 19.5, function(f, u){ if (u){ f.box(13, 26, 16.2, 17.6, RD); } else { f.seg(3, 7, 13.8, "#16c784", "BOS"); f.seg(9, 14, 16.9, "#ea3943", "Sweep"); f.seg(11, 17, 13.8, "#ea3943", "CHoCH", true); f.seg(0, 25, 9.1, "#4c8dff", trn("PDL: минимум прошлого дня"), true); } }); },
+    how:[[trn("Посмотри на панель"), trn("Тренд на твоём таймфрейме и на старшем")], [trn("Найди ближайший сильный блок"), trn("И проверь, есть ли перед ним ликвидность")], [trn("Дождись слома или снятия"), trn("BOS продолжает движение, CHoCH меняет его, Sweep собирает стопы")]],
+    bad:trn("Принимать блок за сигнал. Блок показывает место, а вход ищут отдельно."), tf:trn("Любой. Удобно смотреть 4ч для направления и 15м для входа."), mix:trn("С любым из остальных: сначала карта, потом вход.")},
+  volume:{t:"Volume Return", lead:trn("Находит свечу с аномальным объёмом и показывает, где ждать возврат цены."),
+    pic:function(){ return scheme([11,11.4,11.1,11.6,11.3,11.7,11.4,15.4,16.2,15.8,16.6,16,15.2,14.4,13.6,12.9,13.4,14.3,15,15.8,16.4,17.2,17,17.8,18.2,18.6,18.9], 8.5, 20, function(f, u){ if (u){ f.box(7, 26, 12.24, 12.92, "rgba(227,181,79,.28)"); } else { f.text(3, 16.4, trn("объём x3"), "#e3b54f"); f.line(9, 12.92, "#e3b54f", trn("ЛИМИТ"), "#141006"); f.line(9, 10.6, "#ea3943", "SL"); f.line(9, 17.9, "#16c784", trn("ЦЕЛЬ")); } }); },
+    how:[[trn("Появилась большая свеча"), trn("Объём от 2.5 средних, почти всё тело без теней")], [trn("Жди возврат в зону"), trn("Уровень 0.62 тела свечи. Там стоит лимитка")], [trn("Стоп за началом свечи"), trn("Если он шире 3%, индикатор вход не рисует")]],
+    bad:trn("Прыгать в саму большую свечу. Она уже прошла, стоп получается огромным."), tf:trn("4ч. На 15м и 1ч он на истории показал себя заметно хуже."), mix:trn("Marshall Pro: блок и большой объём в одном месте сильнее, чем по отдельности.")}
 };
 function openPage(k){
-  var g = PAGES[k]; if (!g) return;
-  $("pg").innerHTML = '<button class="back" data-go="t-ind"><i>‹</i><b>' + g.t + '</b></button>' + g.pic() + '<p class="ld">' + g.lead + '</p><div class="card"><h3>Как читать</h3>' +
-    g.how.map(function(h, i){ return '<div class="step"><b>' + (i + 1) + '</b><div>' + h[0] + '<span>' + h[1] + '</span></div></div>'; }).join("") + '</div><div class="card bad"><h3>Частая ошибка</h3><p>' + g.bad + '</p></div><div class="card"><h3>Какой таймфрейм</h3><p>' + g.tf + '</p></div><div class="card"><h3>С чем сочетать</h3><p>' + g.mix + '</p></div>' +
-    (k === "signal" ? '<div class="card cta" data-go="t-chart"><div><b>Посмотреть вживую</b><span>Он уже стоит на графике в этом приложении</span></div><i>›</i></div>' : "") + '<p class="note">Прошлые результаты не гарантируют будущих. Стопы будут у любого инструмента.</p>';
-  var b = $("pgBtn"); b.textContent = g.trial ? "Попробовать 7 дней бесплатно" : "Сравнить доступ"; b.onclick = function(){ haptic(); if (g.trial) openBot("trial"); else go("t-pro"); };
+  var g = PAGES[k]; if (!g) return; pageNow = k;
+  $("pg").innerHTML = '<button class="back" data-go="t-ind"><i>‹</i><b>' + g.t + '</b></button>' + g.pic() + '<p class="ld">' + g.lead + trn('</p><div class="card"><h3>Как читать</h3>') +
+    g.how.map(function(h, i){ return '<div class="step"><b>' + (i + 1) + '</b><div>' + h[0] + '<span>' + h[1] + '</span></div></div>'; }).join("") + trn('</div><div class="card bad"><h3>Частая ошибка</h3><p>') + g.bad + trn('</p></div><div class="card"><h3>Какой таймфрейм</h3><p>') + g.tf + trn('</p></div><div class="card"><h3>С чем сочетать</h3><p>') + g.mix + '</p></div>' +
+    (k === "signal" ? trn('<div class="card cta" data-go="t-chart"><div><b>Посмотреть вживую</b><span>Он уже стоит на графике в этом приложении</span></div><i>›</i></div>') : "") + trn('<p class="note">Прошлые результаты не гарантируют будущих. Стопы будут у любого инструмента.</p>');
+  var b = $("pgBtn"); b.textContent = g.trial ? trn("Попробовать 7 дней бесплатно") : trn("Сравнить доступ"); b.onclick = function(){ haptic(); if (g.trial) openBot("trial"); else go("t-pro"); };
   go("t-page");
 }
 
 function openBot(p){
-  var u = "https://t.me/MarshallTradeBot?start=" + p;
+  var u = "https://t.me/MarshallTradeBot?start=" + p + "_" + LANG;
   if (tg && tg.initData) tg.openTelegramLink(u); else window.open(u, "_blank");
 }
 document.addEventListener("click", function(e){
@@ -960,13 +992,13 @@ document.addEventListener("click", function(e){
 });
 
 // ---- калькулятор риска ----
-function num(id){ return parseFloat($(id).value.replace(/\s/g, "").replace(",", ".")); }
+function num(id){ var v = $(id).value.replace(/\s/g, ""); return parseFloat(/,.*\./.test(v) ? v.replace(/,/g, "") : v.replace(",", ".")); }
 function calcRisk(){
   var d = num("rDep"), p = num("rPct"), i = num("rIn"), s = num("rSl"), ok = d > 0 && p > 0 && i > 0 && s > 0 && i !== s;
-  if (!ok){ $("oVol").textContent = $("oStop").textContent = $("oLoss").textContent = "-"; $("oTxt").textContent = "Заполни вход и стоп."; return; }
-  var st = Math.abs(i - s) / i, loss = d * p / 100, vol = loss / st, f = function(v){ return v.toLocaleString("ru-RU", {maximumFractionDigits:2}); };
+  if (!ok){ $("oVol").textContent = $("oStop").textContent = $("oLoss").textContent = "-"; $("oTxt").textContent = trn("Заполни вход и стоп."); return; }
+  var st = Math.abs(i - s) / i, loss = d * p / 100, vol = loss / st, f = function(v){ return v.toLocaleString(LOC, {maximumFractionDigits:2}); };
   $("oVol").textContent = f(vol); $("oStop").textContent = (st * 100).toFixed(2) + "%"; $("oLoss").textContent = "-" + f(loss);
-  $("oTxt").textContent = (s < i ? "Лонг. " : "Шорт. ") + (vol > d ? "Без плеча на такой объём не хватит: нужно плечо от x" + Math.ceil(vol / d) + "." : "Хватит без плеча.") + (p > 2 ? " Риск больше 2% на сделку: серия стопов быстро съест депозит." : "");
+  $("oTxt").textContent = (s < i ? trn("Лонг. ") : trn("Шорт. ")) + (vol > d ? trn("Без плеча на такой объём не хватит: нужно плечо от x") + Math.ceil(vol / d) + "." : trn("Хватит без плеча.")) + (p > 2 ? trn(" Риск больше 2% на сделку: серия стопов быстро съест депозит.") : "");
 }
 function fillRisk(){ if (S && S.deal){ $("rIn").value = S.deal.entry.toFixed(DEC); $("rSl").value = S.deal.sl.toFixed(DEC); } calcRisk(); }
 ["rDep", "rPct", "rIn", "rSl"].forEach(function(k){ $(k).oninput = calcRisk; });
