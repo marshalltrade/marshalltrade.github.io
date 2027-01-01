@@ -132,6 +132,7 @@ nav button.on{color:var(--gold)}
       <li>Инструкции и поддержка</li>
     </ul>
     <button class="btn" id="trialBtn">Попробовать бесплатно</button>
+    <button class="btn ghost" id="contactBtn">Написать нам</button>
     <button class="btn ghost" id="channelBtn">Канал Marshall Trade</button>
   </div>
   <p class="note">Индикаторы — это инструмент, решение о входе в сделку принимаешь ты. Прибыль не гарантируется. Риск на сделку — не больше 1–2% депозита.</p>
@@ -659,10 +660,14 @@ function drawSessions(){
 }
 drawSessions(); setInterval(drawSessions, 30000);
 
+function openBot(p){
+  var u = "https://t.me/MarshallTradeBot?start=" + p;
+  if (tg && tg.initData) tg.openTelegramLink(u); else window.open(u, "_blank");
+}
+$("contactBtn").onclick = function(){ haptic(); openBot("question"); };
 $("trialBtn").onclick = function(){
   haptic();
-  if (tg && tg.sendData){ try{ tg.sendData("trial"); return; }catch(e){} }
-  alert("Напиши боту /trial, чтобы включить пробный период");
+  openBot("trial");
 };
 $("channelBtn").onclick = function(){ haptic(); if (tg) tg.openTelegramLink(CHANNEL_URL); else window.open(CHANNEL_URL, "_blank"); };
 
