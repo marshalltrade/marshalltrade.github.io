@@ -96,16 +96,15 @@ nav button.on{color:var(--gold)}
   <div class="ticker"><div><div class="sym" id="symTxt">BTC/USDT · Binance</div><div class="px" id="pxTxt">—</div></div><div class="chg" id="chgTxt"></div></div>
   <div class="row" id="pairs"></div>
   <div class="seg" id="tfs"></div>
-  <div class="chartbox"><div id="chart"></div><canvas id="ov"></canvas><div class="wm">MARSHALL SMC</div><div class="msg" id="msg">Загружаем график…</div></div>
+  <div class="chartbox"><div id="chart"></div><canvas id="ov"></canvas><div class="wm">MARSHALL SIGNAL</div><div class="msg" id="msg">Загружаем график…</div></div>
   <div class="legend" id="legend">
     <div class="lg on" data-k="ob"><i style="background:#16c784"></i>Ордер-блоки</div>
     <div class="lg on" data-k="setup"><i style="background:#e3b54f"></i>Автосетап</div>
-    <div class="lg on" data-k="hist"><i style="background:#4c8dff"></i>История сделок</div>
+    <div class="lg on" data-k="trend"><i style="background:#8b97a6"></i>Тренд</div>
     <div class="lg on" data-k="vol"><i style="background:#5b6675"></i>Объём</div>
   </div>
   <div class="card" id="setupCard"></div>
-  <div class="card" id="statCard"></div>
-  <p class="note">Marshall SMC Auto Setup — инструмент анализа, а не торговый совет. Решение о сделке принимаешь ты. Риск на сделку — не больше 1% депозита. Прошлые результаты не гарантируют будущих.</p>
+  <p class="note">Marshall Signal: инструмент анализа, а не торговый совет. Решение о сделке принимаешь ты. Риск на сделку — не больше 1% депозита. Прошлые результаты не гарантируют будущих.</p>
 </section>
 
 <section class="tab" id="t-sess">
@@ -115,7 +114,7 @@ nav button.on{color:var(--gold)}
 </section>
 
 <section class="tab" id="t-ind">
-  <div class="card"><span class="tag">НА ГРАФИКЕ</span><h3>Marshall SMC Auto Setup</h3><p>Находит слом структуры (BOS / CHoCH) и объёмные ордер-блоки. На каждый новый блок с подтверждённым объёмом сам ставит позицию: бычий блок — лонг, медвежий — шорт. Вход в середине блока, стоп за блоком, TP1 = 1.5R, TP2 = 3R, после TP1 стоп в безубыток.</p></div>
+  <div class="card"><span class="tag">НА ГРАФИКЕ</span><h3>Marshall Signal</h3><p>Ловит смену тренда и сразу ставит сетап: вход, стоп, TP1 и TP2. После TP1 стоп переносится на вход. На графике только один, последний сетап. Работает на всех таймфреймах.</p></div>
   <div class="card"><span class="tag">ОБЪЁМ</span><h3>Объёмные ордер-блоки</h3><p>У каждого блока показан объём свечи и его доля среди активных блоков — видно, где заходил крупный игрок.</p></div>
   <div class="card"><span class="tag">СКОРО</span><h3>Marshall Психологические уровни</h3><p>Круглые и психологические уровни, от которых чаще всего реагирует цена.</p></div>
   <p class="note">Работает на любом графике: крипта, форекс, акции. Полная версия индикаторов — на TradingView для Marshall Pro.</p>
@@ -126,7 +125,7 @@ nav button.on{color:var(--gold)}
     <span class="tag">MARSHALL PRO</span>
     <h3 style="font-size:19px">Полный доступ ко всем инструментам</h3>
     <ul>
-      <li>Marshall SMC Auto Setup на TradingView</li>
+      <li>Marshall Signal на TradingView</li>
       <li>Объёмные ордер-блоки и психологические уровни</li>
       <li>Сигналы в Telegram: пара, вход, стоп, тейки</li>
       <li>Инструкции и поддержка</li>
@@ -147,9 +146,8 @@ nav button.on{color:var(--gold)}
 </nav>
 
 <script>
-// Marshall SMC Auto Setup engine — JS port of "DSI - SMC Auto Setup" v5 (default settings)
-var CFG = {win:1000, mslen:5, oblast:5, volLen:20, minVol:1.2, slBuf:0.1, rr1:1.5, rr2:3.0, share:50,
-  minRisk:0.3, maxRisk:3.0, wait:400, maxBars:200, maxOpen:8, maxDist:1.5, keep:6};
+// Объёмные ордер-блоки
+var CFG = {win:1000, mslen:5, oblast:5};
 
 function rma(src, len){
   var out = new Array(src.length).fill(NaN), s = 0;
@@ -179,13 +177,11 @@ function smaArr(src, len){
 
 function computeSMC(B){
   var N = B.length, L = CFG.mslen;
-  var A200 = atrArr(B, 200), A14 = atrArr(B, 14), VA = smaArr(B.map(function(x){return x.v;}), CFG.volLen);
+  var A200 = atrArr(B, 200);
   var w0 = Math.max(0, N - CFG.win);
   var ms = {start:0, bos:NaN, choch:NaN, loc:NaN, temp:NaN, trend:NaN, main:NaN, xloc:NaN};
   var blob = [], brob = [], up = NaN, dn = NaN;
   var php = [NaN], phn = [NaN], plp = [NaN], pln = [NaN];
-  var setups = [], newObs = [];
-  var st = {closed:0, losses:0, tp1:0, tp2:0, timeouts:0, cancelled:0, sumR:0};
 
   function find(b, useMax, useob){
     var n = b - ms.loc, end = (n - 1 > 0) ? n - 1 : n, mx = 0, mn = 99999999, idx = 0;
@@ -202,9 +198,7 @@ function computeSMC(B){
   }
   function fnOB(bull, cords, idx, b){
     var j = b - idx; if (j < 0) return;
-    var vol = B[j].v + B[b - Math.max(idx-1, 0)].v + B[b - Math.max(idx-2, 0)].v;
     var top = bull ? cords : B[j].h, btm = bull ? B[j].l : cords;
-    newObs.push({bull:bull, top:top, btm:btm, idx:idx, vol:vol, avg:VA[j]});
     (bull ? blob : brob).unshift({bull:bull, top:top, btm:btm, avg:(top+btm)/2, loc:j, vol:B[j].v});
   }
   function ovl(s, c){
@@ -313,75 +307,42 @@ function computeSMC(B){
     overlap();
   }
 
-  function closeSetup(s, px, kind, b){
-    var w = CFG.share / 100, rem = (px - s.entry) / s.risk * s.dir, r1 = (s.tp1 - s.entry) / s.risk * s.dir;
-    var r = s.state === 2 ? w * r1 + (1 - w) * rem : rem;
-    st.closed++; st.sumR += r;
-    if (s.state === 2) st.tp1++;
-    if (kind === "TP2") st.tp2++;
-    if (kind === "SL" && s.state === 1) st.losses++;
-    if (kind === "TIME") st.timeouts++;
-    s.done = true; s.r = r; s.exit = b; s.kind = kind;
+  for (var b = 0; b < N; b++){
+    if (b > N - 1 - CFG.win) structureStep(b);
   }
-
-  function auRun(b){
-    var x = B[b], i, s;
-    for (i = setups.length - 1; i >= 0; i--){
-      s = setups[i];
-      if (s.done || s.created === b) continue;
-      var d = s.dir, jf = false;
-      if (s.state === 0){
-        var touched = d === 1 ? x.l <= s.entry : x.h >= s.entry;
-        if (touched){ s.state = 1; s.fill = b; jf = true; }
-        else if (b - s.created >= CFG.wait){ setups.splice(i, 1); st.cancelled++; continue; }
-      }
-      if (s.state === 1){
-        var sh = d === 1 ? x.l <= s.sl : x.h >= s.sl, t1 = d === 1 ? x.h >= s.tp1 : x.l <= s.tp1;
-        if (sh) closeSetup(s, s.sl, "SL", b);
-        else if (t1 && !jf){ s.state = 2; s.tp1Bar = b; }
-        else if (b - s.fill >= CFG.maxBars) closeSetup(s, x.c, "TIME", b);
-      } else if (s.state === 2){
-        var sh2 = d === 1 ? x.l <= s.entry : x.h >= s.entry, t2 = d === 1 ? x.h >= s.tp2 : x.l <= s.tp2;
-        if (sh2) closeSetup(s, s.entry, "BE", b);
-        else if (t2) closeSetup(s, s.tp2, "TP2", b);
-        else if (b - s.fill >= CFG.maxBars) closeSetup(s, x.c, "TIME", b);
+  return {blob:blob, brob:brob};
+}
+// Автосетап: закрытые свечи, на графике всегда один последний сетап
+function computeSetup(B){
+  var P = {len:10, mult:1.2, atr:200, tp1:4, tp2:8};
+  var N = B.length, mid = smaArr(B.map(function(x){ return (x.h + x.l + x.c) / 3; }), P.len), A = atrArr(B, P.atr);
+  var side = 0, deal = null, hi = [], lo = [], sides = [], flips = [], log = [];
+  for (var b = 0; b < N; b++){
+    var x = B[b], p = B[b-1], flip = 0;
+    hi.push(mid[b] + A[b] * P.mult); lo.push(mid[b] - A[b] * P.mult);
+    if (p && !isNaN(hi[b-1]) && !isNaN(hi[b])){
+      if (x.c > hi[b] && p.c <= hi[b-1] && side !== 1) flip = side = 1;
+      else if (x.c < lo[b] && p.c >= lo[b-1] && side !== -1) flip = side = -1;
+    }
+    sides.push(side);
+    if (deal && deal.live){
+      var d = deal.dir;
+      if (d === 1 ? x.l <= deal.stop : x.h >= deal.stop){ deal.live = false; deal.end = deal.half ? "BE" : "SL"; deal.endBar = b; }
+      else {
+        if (!deal.half && (d === 1 ? x.h >= deal.tp1 : x.l <= deal.tp1)){ deal.half = true; deal.tp1Bar = b; deal.stop = deal.entry; }
+        if (d === 1 ? x.h >= deal.tp2 : x.l <= deal.tp2){ deal.live = false; deal.end = "TP2"; deal.endBar = b; }
       }
     }
-    var open = 0;
-    setups.forEach(function(q){ if (!q.done) open++; });
-    newObs.forEach(function(nb){
-      var ratio = nb.avg > 0 ? nb.vol / (3 * nb.avg) : NaN;
-      var volOk = isNaN(ratio) || ratio >= CFG.minVol;
-      var edge = nb.bull ? nb.top : nb.btm, dist = Math.abs(x.c - edge) / x.c * 100;
-      var distOk = CFG.maxDist <= 0 || dist <= CFG.maxDist;
-      var entry = (nb.top + nb.btm) / 2, a = A14[b];
-      var sl = nb.bull ? nb.btm - CFG.slBuf * a : nb.top + CFG.slBuf * a, risk = Math.abs(entry - sl);
-      var sideOk = nb.bull ? entry < x.c : entry > x.c;
-      var riskOk = risk >= CFG.minRisk * a && risk <= CFG.maxRisk * a;
-      if (volOk && distOk && sideOk && riskOk){
-        for (var k = setups.length - 1; k >= 0; k--){
-          var w = setups[k];
-          if (!w.done && w.state === 0){ setups.splice(k, 1); st.cancelled++; open--; }
-        }
-        if (open < CFG.maxOpen){
-          var dir = nb.bull ? 1 : -1;
-          setups.push({dir:dir, entry:entry, sl:sl, risk:risk, tp1:entry + dir*risk*CFG.rr1,
-            tp2:entry + dir*risk*Math.max(CFG.rr2, CFG.rr1 + 0.1), created:b, x0:b - nb.idx,
-            state:0, done:false, ratio:ratio});
-          open++;
-        }
-      }
-    });
+    if (flip){
+      flips.push({b:b, dir:flip});
+      var sl = flip === 1 ? lo[b] : hi[b];
+      deal = {dir:flip, born:b, entry:x.c, sl:sl, stop:sl, tp1:x.c + flip * A[b] * P.tp1, tp2:x.c + flip * A[b] * P.tp2, half:false, live:true};
+      log.push(deal);
+    }
   }
-
-  for (var b = 0; b < N; b++){
-    newObs = [];
-    if (b > N - 1 - CFG.win) structureStep(b);
-    auRun(b);
-  }
-  return {blob:blob, brob:brob, setups:setups, st:st};
+  return {deal:deal, hi:hi, lo:lo, sides:sides, flips:flips, log:log};
 }
-if (typeof module !== "undefined") module.exports = {computeSMC:computeSMC, CFG:CFG};
+if (typeof module !== "undefined") module.exports = {computeSMC:computeSMC, computeSetup:computeSetup, CFG:CFG};
 
 </script>
 <script>
@@ -406,8 +367,8 @@ document.querySelectorAll("nav button").forEach(function(b){ b.onclick = functio
   if (b.dataset.t === "t-chart") setTimeout(resize, 30);
 };});
 
-var pair = "BTCUSDT", tf = "15m", BARS = [], LIVE = null, R = null, DEC = 2, ws = null, pollT = null, loadId = 0;
-var show = {ob:true, setup:true, hist:true, vol:true};
+var pair = "BTCUSDT", tf = "15m", BARS = [], LIVE = null, R = null, S = null, DEC = 2, ws = null, pollT = null, loadId = 0;
+var show = {ob:true, setup:true, trend:true, vol:true};
 
 function chips(el, items, cur, cls, onPick){
   el.innerHTML = "";
@@ -492,7 +453,7 @@ async function load(){
     if (my === loadId) $("msg").textContent = "Не удалось загрузить данные. Проверь интернет и попробуй ещё раз.";
   }
 }
-function recompute(){ R = computeSMC(BARS); renderCards(); }
+function recompute(){ R = computeSMC(BARS); S = computeSetup(BARS); renderCards(); }
 function onBar(bar, closed){
   if (closed){
     var last = BARS[BARS.length-1];
@@ -551,11 +512,61 @@ function pill(txt, x, y, bg, fg, paneW){
 function roundRect(x, y, w, h, r){ octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); }
 function hline(x0, x1, y, color, dash, width){ octx.strokeStyle = color; octx.lineWidth = width || 1; octx.setLineDash(dash || []); octx.beginPath(); octx.moveTo(x0, Math.round(y) + 0.5); octx.lineTo(x1, Math.round(y) + 0.5); octx.stroke(); octx.setLineDash([]); }
 
+// стоп и тейки текущего сетапа всегда помещаются на экран
+candle.applyOptions({autoscaleInfoProvider:function(orig){
+  var o = orig(), d = S && S.deal;
+  if (o && o.priceRange && d && show.setup){
+    o.priceRange.minValue = Math.min(o.priceRange.minValue, d.sl, d.tp2);
+    o.priceRange.maxValue = Math.max(o.priceRange.maxValue, d.sl, d.tp2);
+  }
+  return o;
+}});
+function drawTrend(X, Y){
+  var v = chart.timeScale().getVisibleLogicalRange(); if (!v) return;
+  var a = Math.max(0, Math.floor(v.from) - 1), z = Math.min(BARS.length - 1, Math.ceil(v.to)), i = a;
+  while (i <= z){
+    var sd = S.sides[i], j = i; while (j + 1 <= z && S.sides[j + 1] === sd) j++;
+    if (sd){
+      var line = [], mid = [];
+      for (var k = i; k <= j; k++){ var x = X(k), y = Y(sd === 1 ? S.lo[k] : S.hi[k]), m = Y((BARS[k].h + BARS[k].l) / 2); if (x !== null && y !== null && m !== null){ line.push([x, y]); mid.push([x, m]); } }
+      if (line.length > 1){
+        octx.beginPath(); line.forEach(function(p, n){ n ? octx.lineTo(p[0], p[1]) : octx.moveTo(p[0], p[1]); });
+        octx.strokeStyle = "rgba(233,238,244,0.35)"; octx.lineWidth = 1; octx.stroke();
+        mid.reverse().forEach(function(p){ octx.lineTo(p[0], p[1]); }); octx.closePath();
+        octx.fillStyle = "rgba(233,238,244,0.08)"; octx.fill();
+      }
+    }
+    i = j + 1;
+  }
+  S.flips.forEach(function(f){
+    if (f.b < a || f.b > z) return;
+    var x = X(f.b), y = Y(f.dir === 1 ? BARS[f.b].l : BARS[f.b].h); if (x === null || y === null) return;
+    var t = f.dir, y0 = y + t * 5;
+    octx.fillStyle = t === 1 ? COL.tp : COL.sl;
+    octx.beginPath(); octx.moveTo(x, y0); octx.lineTo(x - 5, y0 + t * 9); octx.lineTo(x + 5, y0 + t * 9); octx.closePath(); octx.fill();
+  });
+}
+function drawDeal(s, X, Y, x1, paneW){
+  var x0 = X(s.born), ye = Y(s.entry), ys = Y(s.sl), y1 = Y(s.tp1), y2 = Y(s.tp2);
+  if (x0 === null || x1 === null || ye === null || ys === null || y1 === null || y2 === null) return;
+  octx.globalAlpha = s.live ? 1 : 0.55;
+  octx.fillStyle = COL.slF; octx.fillRect(x0, Math.min(ye, ys), x1 - x0, Math.abs(ys - ye));
+  octx.fillStyle = COL.tpF; octx.fillRect(x0, Math.min(ye, y2), x1 - x0, Math.abs(y2 - ye));
+  hline(x0, x1, ye, COL.entry, [], 1.5); hline(x0, x1, ys, COL.sl, [], 1);
+  hline(x0, x1, y1, COL.tp, [4, 3], 1); hline(x0, x1, y2, COL.tp, [], 1);
+  octx.globalAlpha = 1;
+  var side = s.dir === 1 ? "LONG " : "SHORT ", x = x1 + 4;
+  pill(s.half ? (s.end === "BE" ? "Закрыт в БУ " : "БУ ") + fmt(s.entry) : side + fmt(s.entry), x, ye, s.half ? "#5b6675" : COL.entry, s.half ? "#fff" : "#141006", paneW);
+  pill((s.end === "SL" ? "✗ SL " : "SL ") + fmt(s.sl) + " (" + (Math.abs(s.entry - s.sl) / s.entry * 100).toFixed(1) + "%)", x, ys, s.half ? "#5b6675" : COL.sl, "#fff", paneW);
+  pill((s.half ? "✓ TP1 " : "TP1 ") + fmt(s.tp1), x, y1, COL.tp, "#fff", paneW);
+  pill((s.end === "TP2" ? "✓ TP2 " : "TP2 ") + fmt(s.tp2), x, y2, COL.tp, "#fff", paneW);
+}
+
 function draw(){
   requestAnimationFrame(draw);
   var W = ov.clientWidth, H = ov.clientHeight;
   octx.clearRect(0, 0, W, H);
-  if (!R || !BARS.length) return;
+  if (!R || !S || !BARS.length) return;
   var ts = chart.timeScale(), paneW = W - chart.priceScale("right").width(), paneH = H - ts.height();
   var X = function(i){ return ts.logicalToCoordinate(i); }, Y = function(p){ return candle.priceToCoordinate(p); };
   var nowX = X(BARS.length + (LIVE ? 1 : 0));
@@ -577,71 +588,24 @@ function draw(){
     });
   }
 
-  var setups = R.setups, done = setups.filter(function(s){ return s.done; }).slice(-CFG.keep);
-  var open = setups.filter(function(s){ return !s.done; });
-  var list = (show.hist ? done : []).concat(show.setup ? open : []);
-  list.forEach(function(s){
-    var x0 = X(s.x0), x1 = s.done ? X(s.exit + 1) : nowX;
-    var ye = Y(s.entry), ys = Y(s.sl), y1 = Y(s.tp1), y2 = Y(s.tp2);
-    if (x0 === null || x1 === null || ye === null || ys === null || y2 === null) return;
-    var a = s.done ? 0.6 : 1;
-    octx.globalAlpha = a;
-    octx.fillStyle = COL.slF; octx.fillRect(x0, Math.min(ye, ys), x1 - x0, Math.abs(ys - ye));
-    octx.fillStyle = COL.tpF; octx.fillRect(x0, Math.min(ye, y2), x1 - x0, Math.abs(y2 - ye));
-    hline(x0, x1, ye, COL.entry, s.state === 0 ? [5, 4] : [], 1.5);
-    hline(x0, x1, ys, COL.sl, [], 1);
-    if (y1 !== null) hline(x0, x1, y1, COL.tp, [2, 3], 1);
-    hline(x0, x1, y2, COL.tp, [], 1);
-    var side = s.dir === 1 ? "LONG" : "SHORT";
-    if (!s.done){
-      pill((s.state === 0 ? "⏳ " : "● ") + side + " " + fmt(s.entry), x1 + 4, ye, COL.entry, "#141006", paneW);
-      pill((s.state === 2 ? "SL → BE " : "SL ") + fmt(s.sl), x1 + 4, ys, COL.sl, "#fff", paneW);
-      if (y1 !== null) pill((s.state === 2 ? "✓ TP1 " : "TP1 ") + fmt(s.tp1), x1 + 4, y1, COL.tp, "#fff", paneW);
-      pill("TP2 " + fmt(s.tp2), x1 + 4, y2, COL.tp, "#fff", paneW);
-    } else {
-      var win = s.r > 0.01, be = Math.abs(s.r) <= 0.01;
-      var tag = s.kind === "TP2" ? "✓✓ TP2" : s.kind === "SL" ? "✗ стоп" : s.kind === "BE" ? "✓ TP1 · БУ" : "время";
-      var yy = s.kind === "TP2" ? y2 : s.kind === "SL" ? ys : ye;
-      pill(side + " " + tag + " " + fmtR(s.r), x0 + 3, (yy + ye) / 2, win ? COL.tp : be ? "#5b6675" : COL.sl, "#fff", paneW);
-      if (s.tp1Bar !== undefined && y1 !== null){
-        var xt = X(s.tp1Bar);
-        if (xt !== null){ octx.fillStyle = "#fff"; octx.font = "800 12px sans-serif"; octx.textBaseline = "middle"; octx.fillText("✓", xt - 4, y1 - 9); }
-      }
-    }
-    octx.globalAlpha = 1;
-  });
+  if (show.trend) drawTrend(X, Y);
+  if (show.setup && S.deal) drawDeal(S.deal, X, Y, nowX, paneW);
   octx.restore();
 }
 
 // ---- cards ----
 function renderCards(){
-  var setups = R.setups, open = setups.filter(function(s){ return !s.done; });
-  var cur = open.filter(function(s){ return s.state > 0; }).pop() || open.pop();
-  var tfName = TFS.filter(function(t){ return t[0] === tf; })[0][1];
-  var h = '<h3>Текущий сетап<small>' + pair.replace("USDT","/USDT") + ' · ' + tfName + '</small></h3>';
-  if (cur){
-    var st = cur.state === 0 ? "⏳ Лимитный ордер ждёт возврата цены в ордер-блок" :
-             cur.state === 1 ? "● В сделке — ждём TP1" : "✓ TP1 взят, стоп перенесён в безубыток — ждём TP2";
-    h = '<h3>Текущий сетап <span class="badge ' + (cur.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span><small>' + pair.replace("USDT","/USDT") + ' · ' + tfName + '</small></h3>' +
-      '<div class="lv"><div><span>ВХОД</span><b>' + fmt(cur.entry) + '</b></div><div><span>СТОП</span><b class="dn">' + fmt(cur.sl) + '</b></div>' +
-      '<div><span>TP1 · 1.5R</span><b class="up">' + fmt(cur.tp1) + '</b></div><div><span>TP2 · 3R</span><b class="up">' + fmt(cur.tp2) + '</b></div></div>' +
-      '<div class="status">' + st + (isFinite(cur.ratio) ? ' · объём блока x' + cur.ratio.toFixed(1) : '') + '</div>';
-  } else h += '<div class="status">Сейчас активного сетапа нет. Ждём новый объёмный ордер-блок — позиция появится на графике автоматически.</div>';
-  $("setupCard").innerHTML = h;
-
-  var s = R.st, c = s.closed, pct = function(a){ return c ? Math.round(a / c * 100) + "%" : "—"; };
-  var done = setups.filter(function(x){ return x.done; }).slice(-5).reverse();
-  var rows = done.map(function(x){
-    var d = new Date((BARS[x.created].t) * 1000);
-    var tm = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth()+1)).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-    var k = x.kind === "TP2" ? "TP2 ✓✓" : x.kind === "SL" ? "Стоп" : x.kind === "BE" ? "TP1 ✓ · БУ" : "По времени";
-    return '<div class="tr"><span class="badge ' + (x.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span><span class="tm">' + tm + '</span><span>' + k + '</span><span class="res ' + (x.r > 0.01 ? 'up' : x.r < -0.01 ? 'dn' : '') + '">' + fmtR(x.r) + '</span></div>';
-  }).join("");
-  $("statCard").innerHTML = '<h3>Результаты на истории<small>' + tfName + ' · ' + c + ' сделок</small></h3>' +
-    '<div class="stats"><div><b class="up">' + pct(s.tp1) + '</b><span>дошли до TP1</span></div><div><b class="up">' + pct(s.tp2) + '</b><span>дошли до TP2</span></div>' +
-    '<div><b class="' + (s.sumR >= 0 ? 'up' : 'dn') + '">' + fmtR(s.sumR) + '</b><span>итог в R</span></div></div>' +
-    (rows ? '<div class="trades">' + rows + '</div>' : '') +
-    '<p class="note" style="margin-bottom:0">Считается по загруженной истории графика, без комиссий и проскальзывания. 1R = риск на сделку.</p>';
+  var s = S.deal, tfName = TFS.filter(function(t){ return t[0] === tf; })[0][1], place = '<small>' + pair.replace("USDT","/USDT") + ' · ' + tfName + '</small>';
+  if (!s){ $("setupCard").innerHTML = '<h3>Текущий сетап' + place + '</h3><div class="status">Сетапа пока нет.</div>'; return; }
+  var pc = function(p){ return (Math.abs(p - s.entry) / s.entry * 100).toFixed(2) + "%"; };
+  var d = new Date((BARS[s.born].t + BARS[1].t - BARS[0].t) * 1000), pad2 = function(n){ return ("0" + n).slice(-2); };
+  var when = pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  var st = s.end === "TP2" ? "✓ TP2 взят, сетап отработан. Ждём следующий сигнал" : s.end === "SL" ? "✗ Сработал стоп. Ждём следующий сигнал" :
+    s.end === "BE" ? "✓ TP1 взят, остаток закрыт в безубыток. Ждём следующий сигнал" : s.half ? "✓ TP1 взят, стоп перенесён на вход. Ждём TP2" : "● В работе, ждём TP1";
+  $("setupCard").innerHTML = '<h3>Текущий сетап <span class="badge ' + (s.dir === 1 ? 'long">LONG' : 'short">SHORT') + '</span>' + place + '</h3>' +
+    '<div class="lv"><div><span>ВХОД</span><b>' + fmt(s.entry) + '</b></div><div><span>СТОП · ' + pc(s.sl) + '</span><b class="dn">' + fmt(s.sl) + '</b></div>' +
+    '<div><span>TP1 · ' + pc(s.tp1) + '</span><b class="up">' + fmt(s.tp1) + '</b></div><div><span>TP2 · ' + pc(s.tp2) + '</span><b class="up">' + fmt(s.tp2) + '</b></div></div>' +
+    '<div class="status">' + st + ' · сигнал ' + when + '</div>';
 }
 
 // ---- sessions ----
