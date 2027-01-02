@@ -502,7 +502,7 @@ var PAIRS = ["BTCUSDT","ETHUSDT","SOLUSDT","ZECUSDT","BNBUSDT"]; PAIRS.splice(LA
 function pname(p){ return isG(p) ? "XAU/USDT" : p.replace("USDT", "/USDT"); }
 function setupOf(B, p){ var s = computeSetup(B); if (isG(p)){ s.deal = null; s.log = []; s.flips = []; } return s; }
 var TFS = [["1m",trn("1м")],["5m",trn("5м")],["15m",trn("15м")],["1h",trn("1ч")],["4h",trn("4ч")]];
-var REST = ["https://data-api.binance.vision","https://api.binance.com"];
+var REST = ["https://api.binance.com","https://data-api.binance.vision"];
 var WSURL = "wss://data-stream.binance.vision/ws/";
 var TZ = -new Date().getTimezoneOffset() * 60;
 var COL = {bullOb:"rgba(22,199,132,0.13)", bullLn:"#16c784", bearOb:"rgba(234,57,67,0.13)", bearLn:"#ea3943",
@@ -596,13 +596,12 @@ function getJSON(path, again){
       .catch(function(){ if (again) goldAlt = true; return getJSON(path, true); });
     path = path.replace(GOLD, "PAXGUSDT");
   }
-  var i = 0;
+  // первый сервер молчит 1,5 с или ответил ошибкой: параллельно спрашиваем запасной, берём того, кто быстрее
   return new Promise(function(res, rej){
-    (function next(){
-      if (i >= REST.length) return rej(new Error("net"));
-      grab(REST[i] + path, i ? 8000 : 4000)
-        .then(res).catch(function(){ i++; next(); });
-    })();
+    var left = REST.length, second = false, done = false;
+    var ask = function(h){ grab(h + path, 9000).then(function(v){ done = true; res(v); }, function(){ if (!--left) rej(new Error("net")); else spare(); }); };
+    var spare = function(){ if (!second && !done){ second = true; ask(REST[1]); } };
+    ask(REST[0]); setTimeout(spare, 1500);
   });
 }
 function mapK(k){ return {t:k[0]/1000, o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5], ct:k[6]}; }
